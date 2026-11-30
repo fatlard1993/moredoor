@@ -40,6 +40,8 @@ public final class DoorCommands {
 				.then(Commands.argument("player", GameProfileArgument.gameProfile())
 					.executes(context -> share(context.getSource(),
 						GameProfileArgument.getGameProfiles(context, "player"), false))))
+			.then(Commands.literal("list")
+				.executes(context -> list(context.getSource())))
 			.then(Commands.literal("lock")
 				.executes(context -> lock(context.getSource())))
 			.then(Commands.literal("unlock")
@@ -78,6 +80,37 @@ public final class DoorCommands {
 			SwingMenu.hang(level, leaf, chosen, null);
 		}
 		source.sendSuccess(() -> Component.literal("hung " + chosen.name().toLowerCase()), true);
+		return 1;
+	}
+
+	/** Who holds the door you are looking at, and who they let through. */
+	private static int list(CommandSourceStack source)
+			throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		ServerLevel level = player.level();
+
+		BlockPos door = lookingAt(player, level);
+		if (door == null) {
+			source.sendFailure(Component.translatable("moredoor-justfatlard.command.no_door"));
+			return 0;
+		}
+		BlockState state = level.getBlockState(door);
+		DoorLocks.Lock lock = DoorLocks.get(level).lockAt(DoorBank.footOf(door, state));
+		if (lock == null) {
+			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_locked"));
+			return 0;
+		}
+
+		// Guests are kept by id alone; the server's name cache has whoever has ever joined.
+		var names = level.getServer().services().nameToIdCache();
+		java.util.List<String> guests = new java.util.ArrayList<>();
+		for (java.util.UUID id : lock.allowed()) {
+			guests.add(names.get(id).map(NameAndId::name).orElse(id.toString()));
+		}
+		Component said = guests.isEmpty()
+			? Component.translatable("moredoor-justfatlard.command.list_nobody", lock.ownerName())
+			: Component.translatable("moredoor-justfatlard.command.list", lock.ownerName(), String.join(", ", guests));
+		source.sendSuccess(() -> said, false);
 		return 1;
 	}
 

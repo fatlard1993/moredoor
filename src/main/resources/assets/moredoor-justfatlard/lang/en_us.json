@@ -212,6 +212,8 @@
   "moredoor-justfatlard.command.already_locked": "That door is already locked.",
   "moredoor-justfatlard.command.allowed": "Let %s player(s) through.",
   "moredoor-justfatlard.command.denied": "Shut out %s player(s).",
+  "moredoor-justfatlard.command.list": "Locked by %s - shared with %s.",
+  "moredoor-justfatlard.command.list_nobody": "Locked by %s - shared with nobody.",
   "moredoor-justfatlard.command.no_door": "Look at a door first.",
   "moredoor-justfatlard.command.not_locked": "That door is not locked.",
   "moredoor-justfatlard.command.not_yours": "That door is %s's.",
