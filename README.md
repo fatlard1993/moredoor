@@ -98,12 +98,13 @@ A gate more than one wide opens the way the large doors do: its blocks really sw
 
 ## Commands
 
-The first three act on the door you are looking at, within 6 blocks.
+All but the last act on the door you are looking at, within 6 blocks.
 
 | command | who | does |
 | --- | --- | --- |
 | `/doors allow <player>` | owner, operators | lets that player through a locked door |
 | `/doors deny <player>` | owner, operators | takes that back |
+| `/doors list` | anyone | who locked the door and who they let through |
 | `/doors lock` | anyone | locks the door you are looking at |
 | `/doors unlock` | owner, operators | removes the lock |
 | `/doors hang <pos> <swing>` | operators | hangs the whole door at that position; swing is `left`, `right`, `slide_left`, `slide_right`, `slide_up` or `slide_down` |
