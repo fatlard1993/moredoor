@@ -3,6 +3,10 @@
     "Doors with depth, doors that lock, doors that swing together, and six variants of every door and four of every trapdoor, for every material in the game."
   ],
   "versions": {
+    "1.0.15": [
+      "/doors list says who locked the door you are looking at and who they let through.",
+      "The Door menu uses the chest's and the ship's words and pictures: Who has it, Lock, Unlock, Share, Unshare."
+    ],
     "1.0.14": [
       "Describes itself in one short line of what it adds."
     ],
