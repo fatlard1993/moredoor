@@ -109,7 +109,7 @@ All but the last act on the door you are looking at, within 6 blocks.
 | `/doors unlock` | owner, operators | removes the lock |
 | `/doors hang <pos> <swing>` | operators | hangs the whole door at that position; swing is `left`, `right`, `slide_left`, `slide_right`, `slide_up` or `slide_down` |
 
-With Pandorical's action menus, a "Door" menu offers Lock, Unlock, Let in and Keep out as buttons.
+With Pandorical's action menus, a "Door" menu offers Who has it, Lock, Unlock, Share and Unshare as buttons, in the same words as the chest's and the ship's locks.
 
 ## Pandorical
 

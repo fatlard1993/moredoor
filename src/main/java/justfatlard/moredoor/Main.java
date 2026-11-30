@@ -29,11 +29,14 @@ public class Main implements ModInitializer {
 			syncClientAssets();
 			// The door under the crosshair is still under it with the menu open; letting people
 			// through asks who by face.
+			// The same words and pictures as the chest's and the ship's locks: the thing itself to
+			// ask who has it, chain and hook to lock and unlock, a head and a skull for who.
 			PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":door", "Door", java.util.List.of(
-				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:iron_door", "Lock", "doors lock"),
-				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:oak_door", "Unlock", "doors unlock"),
-				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:player_head", "Let in", "doors allow {players}"),
-				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:skeleton_skull", "Keep out", "doors deny {players}")));
+				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:oak_door", "Who has it", "doors list"),
+				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:chain", "Lock", "doors lock"),
+				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:tripwire_hook", "Unlock", "doors unlock"),
+				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:player_head", "Share", "doors allow {players}"),
+				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:skeleton_skull", "Unshare", "doors deny {players}")));
 		}
 
 		System.out.println("[" + MOD_ID + "] Loaded");
