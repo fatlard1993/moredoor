@@ -76,6 +76,12 @@ public final class TrapMenu {
 		}
 		PandoricalApi.screens().onAction(TYPE, AUTOCONNECT, (player, data) -> autoconnect(player));
 		PandoricalApi.screens().onClose(TYPE, player -> target.remove(player.getUUID()));
+		// A menu is only closed by its own close button: one still open when its player leaves,
+		// or when the server stops, is forgotten here rather than kept.
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+			(handler, server) -> target.remove(handler.getPlayer().getUUID()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(
+			server -> target.clear());
 	}
 
 	public static void open(ServerPlayer player, BlockPos pos, BlockState state) {
