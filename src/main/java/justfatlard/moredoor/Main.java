@@ -16,6 +16,7 @@ public class Main implements ModInitializer {
 		Moredoor.register();
 		DoorInteraction.register();
 		DoorSwing.init();
+		WorkerLocks.register();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents.LOAD.register(
 			(server, level) -> {
 				DoorSwings.get(level).remark(level);
