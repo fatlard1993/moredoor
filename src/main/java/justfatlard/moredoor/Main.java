@@ -40,7 +40,7 @@ public class Main implements ModInitializer {
 				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:skeleton_skull", "Unshare", "doors deny {players}")));
 		}
 
-		System.out.println("[" + MOD_ID + "] Loaded");
+		LOGGER.info("Loaded");
 	}
 
 	/**
