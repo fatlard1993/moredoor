@@ -13,10 +13,12 @@ strips of the plank sheet, so a jamb standing next to a fence of the same wood i
 continued rather than a different-looking piece of the same planks.
 
 One model per door, per half, per hinge, per open state, per side jambed (left, right, both,
-looking the way the door faces), per facing: Pandorical's client picks them from the
-neighbours at render time, with no blockstate rotation to lean on, so the door's own elements
-are inlined from this mod's door templates and turned by the rotation vanilla's blockstate
-gives that state. The jamb wears the planks of the door's wood. Deterministic.
+looking the way the door faces), drawn facing east: Pandorical's client picks them from the
+neighbours at render time and turns each to the door's facing the way vanilla's blockstate
+does, without uvlock. The door's own elements are inlined from this mod's door templates and
+turned by the rotation vanilla's blockstate gives the east-facing state. The jamb wears the
+planks of the door's wood. Deterministic. Models from before, with the facing in the name,
+are removed.
 Usage: python3 generate_door_jambs.py [jar]
 """
 import glob
@@ -115,6 +117,9 @@ def jamb(side):
 
 
 def main():
+    for old in glob.glob(os.path.join(MODELS, "*_jamb_*_*.json")):
+        if old.rsplit("_", 1)[1][:-len(".json")] in FACES:
+            os.remove(old)
     with zipfile.ZipFile(find_jar()) as jar:
         templates = {name: json.load(open(os.path.join(MODELS, name + ".json")))["elements"]
                      for name in ("door_bottom_left", "door_bottom_left_open", "door_bottom_right", "door_bottom_right_open",
@@ -126,6 +131,8 @@ def main():
             for key, variant in variants.items():
                 props = dict(kv.split("=") for kv in key.split(","))
                 half, hinge, is_open, facing = props["half"], props["hinge"], props["open"] == "true", props["facing"]
+                if facing != "east":
+                    continue
                 template = "door_" + ("bottom" if half == "lower" else "top") + "_" + hinge + ("_open" if is_open else "")
                 door_elements = rotate(templates[template], (variant.get("y", 0) // 90) % 4)
                 for side in ("left", "right", "both"):
@@ -137,7 +144,7 @@ def main():
                              "textures": {"bottom": textures["bottom"], "top": textures["top"],
                                           "jamb": jamb_texture(door), "particle": textures["bottom"]},
                              "elements": door_elements + jambs}
-                    name = "%s_%s_%s%s_jamb_%s_%s" % (door, half, hinge, "_open" if is_open else "", side, facing)
+                    name = "%s_%s_%s%s_jamb_%s" % (door, half, hinge, "_open" if is_open else "", side)
                     with open(os.path.join(MODELS, name + ".json"), "w") as f:
                         json.dump(model, f, separators=(",", ":"))
                     count += 1
