@@ -1,34 +1,48 @@
 #!/usr/bin/env python3
-"""Generate Moredoor's mod menu icon: one door, three ways.
+"""Generate Moredoor's mod menu icon: three of the mod's doors shut side by
+side in a stone brick wall that fills the frame, seen front-on: a solid
+spruce door, a glass cherry door and a barred acacia door, three woods and three of
+the six variants every wood gets.
 
-The three variants side by side is the mod in one look, because the whole point
-is that a material now offers a choice rather than whichever face vanilla
-happened to give it.
+Each door is built the way the mod's models build every door rather than as
+a flat slab: two stiles and four rails at full thickness, the panel set back
+a pixel inside them, and a handle standing proud of the face. A low sun from
+the upper left makes the depth show: the frame casts a pixel of shadow onto
+the recessed panel, the handle casts its own, and each door sits a pixel back
+in its doorway so the lintel and jamb shade its top and left edge. Through
+the glass and the bars is the grass behind the wall.
 
-Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow.
-Deterministic: re-running produces identical bytes.
+The view is an oblique projection: the wall's face square on at two icon
+pixels a texel, depth drawn one pixel a texel up and to the right, so the tops
+and east faces of things show. Each pixel casts a ray into a handful of boxes
+and takes the one texel it meets first, then a second ray toward the sun to
+see whether that texel is in shadow; nothing is smoothed.
 
-Usage: python3 generate_icon.py
+Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
+the same script generated art approach as the rest of the suite.
+Deterministic: re-running produces identical bytes. Vanilla pixels are read
+straight out of the Minecraft jar, the doors' out of the mod's own textures.
+
+Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
 
+
 import glob
+import math
 import os
 import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BLOCK = os.path.join(HERE, "src/main/resources/assets/moredoor-justfatlard/textures/block")
 OUT = os.path.join(HERE, "src/main/resources/assets/moredoor-justfatlard/icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
 
 
 def minecraft_version():
-    """The version this mod targets, so the sprite is cut from the same jar the
+    """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
     path = os.path.join(HERE, "gradle.properties")
     if not os.path.exists(path):
@@ -192,38 +206,267 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
+def shade(px, factor):
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
 
 
 
-def read(path):
-    with open(path, "rb") as f:
+def tint(px, colour):
+    return (px[0] * colour[0] // 255, px[1] * colour[1] // 255,
+            px[2] * colour[2] // 255, px[3])
+
+
+SIZE = 128
+GRASS_TINT = (0x91, 0xBD, 0x59)
+BLOCK = os.path.join(HERE, "src/main/resources/assets/moredoor-justfatlard/textures/block")
+# The door's own geometry, from generate_door_models.py: three thick, a frame
+# three wide round a panel set back a pixel from each face, rails at both ends
+# of each half, and a handle a pixel proud of both faces on the rows either
+# side of the seam. The thin faces read the sheet's outer two columns.
+THICK, FRAME, INSET, EDGE = 3, 3, 1, 2
+HANDLE_U, HANDLE_Y = (11, 14), (15, 18)
+
+
+def mod_texture(name):
+    with open(os.path.join(BLOCK, name + ".png"), "rb") as f:
         return decode_png(f.read())
 
 
-def scale(pixels, n):
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
+class Box:
+    """An axis-aligned box lo..hi in world texels; paint(face, q) gives the
+    texel a face shows at world point q. glass names the door a box belongs
+    to when its see-through texels are glazed, so a ray through them is
+    tinted once for that door."""
+
+    def __init__(self, lo, hi, paint, glass=None, shadows=True):
+        self.lo, self.hi, self.paint, self.glass, self.shadows = lo, hi, paint, glass, shadows
+
+
+class View:
+    """A parallel projection: screen = M . world + origin, in icon pixels.
+    Rays go into the scene along -v, v being the direction toward the eye."""
+
+    def __init__(self, m, origin, light):
+        self.m, self.origin, self.light = m, origin, light
+        (a, b, c), (d, e, f) = m
+        # v solves M v = 0, taken with its z positive (toward the eye)
+        v = (b * f - c * e, c * d - a * f, a * e - b * d)
+        if v[2] < 0:
+            v = tuple(-x for x in v)
+        self.v = v
+        self.det = a * e - b * d
+
+    def ray(self, sx, sy):
+        (a, b, c), (d, e, f) = self.m
+        X, Y = sx + 0.5 - self.origin[0], sy + 0.5 - self.origin[1]
+        x = (X * e - b * Y) / self.det
+        y = (a * Y - d * X) / self.det
+        # start well in front of everything, so no box contains the eye
+        n = 400.0 / self.v[2]
+        return (x + self.v[0] * n, y + self.v[1] * n, self.v[2] * n), tuple(-t for t in self.v)
+
+
+FACES = (("west", "east"), ("down", "up"), ("north", "south"))
+NORMAL = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0),
+          "south": (0, 0, 1), "north": (0, 0, -1)}
+
+
+def hits(p, d, boxes):
+    """Every box the ray p + t d (t > 0) enters, nearest first, as
+    (t, box, face, point just inside the face, texel)."""
+    out = []
+    for box in boxes:
+        t0, t1, face = -1e18, 1e18, None
+        for i in range(3):
+            if abs(d[i]) < 1e-12:
+                if not box.lo[i] <= p[i] <= box.hi[i]:
+                    t0 = 1e18
+                continue
+            ta = (box.lo[i] - p[i]) / d[i]
+            tb = (box.hi[i] - p[i]) / d[i]
+            fa, fb = FACES[i]
+            if ta > tb:
+                ta, tb, fa, fb = tb, ta, fb, fa
+            if ta > t0:
+                t0, face = ta, fa
+            t1 = min(t1, tb)
+        if t0 >= t1 or t0 <= 1e-4:
+            continue
+        q = tuple(p[i] + d[i] * (t0 + 1e-6) for i in range(3))
+        out.append((t0, box, face, q, box.paint(face, q)))
+    out.sort(key=lambda h: h[0])
+    return out
+
+
+def lit(q, face, boxes, sun):
+    """Whether the sun reaches this point of a face: a ray toward it, from
+    just off the face, meets nothing opaque on the way."""
+    if sum(a * b for a, b in zip(NORMAL[face], sun)) <= 0:
+        return False
+    p = tuple(q[i] + NORMAL[face][i] * 2e-3 for i in range(3))
+    for t, box, f, r, c in hits(p, sun, [b for b in boxes if b.shadows]):
+        if c is not None and c[3]:
+            return False
+    return True
+
+
+def render(view, boxes, background, sun, shadow, glass_tint):
+    px = [[None] * SIZE for _ in range(SIZE)]
+    for sy in range(SIZE):
+        for sx in range(SIZE):
+            p, d = view.ray(sx, sy)
+            glazed = set()
+            colour = background
+            for t, box, face, q, c in hits(p, d, boxes):
+                if c is None or not c[3]:
+                    if box.glass is not None:
+                        glazed.add(box.glass)
+                    continue
+                colour = shade(c, view.light[face])
+                if not lit(q, face, boxes, sun):
+                    colour = shade(colour, shadow)
+                break
+            for _ in glazed:
+                colour = tuple(int(colour[i] * (1 - glass_tint[3]) + glass_tint[i] * glass_tint[3])
+                               for i in range(3)) + (255,)
+            px[sy][sx] = colour
+    return px
+
+
+def fl(v):
+    return int(math.floor(v + 1e-7))
+
+
+def tiled(tex):
+    """A block texture laid in world space, 16 texels a block, on every face."""
+    def paint(face, q):
+        x, y, z = q
+        if face in ("north", "south"):
+            u, v = x, -y
+        elif face in ("east", "west"):
+            u, v = -z, -y
+        else:
+            u, v = x, z
+        return tex[fl(v) % 16][fl(u) % 16]
+    return paint
+
+
+def leaf_boxes(sheet, place, mirror=False, glass=None):
+    """The mod's door leaf, two blocks tall, built in its own frame: u across
+    as the leaf hangs shut seen from outside, y up, w through (w = THICK is
+    the outer face). place maps that frame to the world, place(u, y, w) ->
+    (x, y, z), turned only by quarter turns. mirror flips the sheet for a
+    right-hung leaf, as the mod's models do, so the handle is at the free edge."""
+
+    def texel(u, v):
+        u = max(0, min(15, fl(u)))
+        return sheet[max(0, min(31, fl(v)))][15 - u if mirror else u]
+
+    o = place(0, 0, 0)
+    eu = [a - b for a, b in zip(place(1, 0, 0), o)]
+    ew = [a - b for a, b in zip(place(0, 0, 1), o)]
+
+    def unplace(q):
+        r = [q[i] - o[i] for i in range(3)]
+        u = sum(r[i] * eu[i] for i in range(3))
+        w = sum(r[i] * ew[i] for i in range(3))
+        return u, q[1], w
+
+    def face_kind(face):
+        n = NORMAL[face]
+        if n[1]:
+            return "cap"
+        if sum(n[i] * ew[i] for i in range(3)):
+            return "wide"
+        return "edge"
+
+    def part(handle=False):
+        def paint(face, q):
+            u, y, w = unplace(q)
+            v = 31.999 - y
+            kind = face_kind(face)
+            if kind == "wide":
+                return texel(u, v)
+            if kind == "cap":
+                # a cap is the frame's end grain: the sheet's outer column
+                # where the box is frame, and see-through where it is window
+                c = texel(u, v)
+                if not c[3]:
+                    return c
+                if handle:
+                    return texel(HANDLE_U[0] + 1, v)
+                return texel(0, v)
+            col = fl((w + (1 if handle else 0)) * (3 if handle else EDGE) / (THICK + (2 if handle else 0)))
+            if handle:
+                return texel(HANDLE_U[0] + min(2, col), v)
+            return texel(min(EDGE - 1, col), v)
+        return paint
+
+    def box(u0, u1, y0, y1, w0, w1, handle=False):
+        a, b = place(u0, y0, w0), place(u1, y1, w1)
+        lo = tuple(min(a[i], b[i]) for i in range(3))
+        hi = tuple(max(a[i], b[i]) for i in range(3))
+        return Box(lo, hi, part(handle), glass)
+
+    out = [box(0, 16, 0, 32, INSET, THICK - INSET)]                  # the panel, set back
+    out.append(box(0, FRAME, 0, 32, 0, THICK))                       # stiles
+    out.append(box(16 - FRAME, 16, 0, 32, 0, THICK))
+    for y0 in (0, 13, 16, 29):                                       # rails, both ends of each half
+        out.append(box(FRAME, 16 - FRAME, y0, y0 + 3, 0, THICK))
+    hu = (16 - HANDLE_U[1], 16 - HANDLE_U[0]) if mirror else HANDLE_U
+    out.append(box(hu[0], hu[1], HANDLE_Y[0], HANDLE_Y[1], -1, THICK + 1, handle=True))
+    return out
+
+
+SKY = (0x8E, 0xB4, 0xEC, 0xFF)
+LIGHT = {"south": 1.0, "north": 1.0, "up": 0.9, "down": 0.5, "east": 0.72, "west": 0.85}
+SUN = (-0.45, 0.75, 0.5)                # toward the sun: up, left and in front
+SHADOW = 0.6
+GLASS = (0xD8, 0xF0, 0xF8, 0.28)        # glazing: a pale wash over what is behind
+
+
+def door_sheet(wood, variant):
+    name = wood + "_" + (variant + "_" if variant else "") + "door_"
+    return mod_texture(name + "top") + mod_texture(name + "bottom")
+
+
+def scene(doors, k, g, wall_top, wall_depth, recess, origin, left=-40, right=120, ground_back=-300):
+    """doors: (x, wood, variant) along one stone brick wall, its face at z = 0
+    and wall_depth thick, each door hung left and shut, set back recess from
+    the face of its doorway. The wall stands alone on grass, so the windows
+    show the field behind it."""
+    bricks = tiled(vanilla("block/stone_bricks.png"))
+    grass = tiled([[tint(p, GRASS_TINT) for p in row] for row in vanilla("block/grass_block_top.png")])
+    boxes = [Box((left, -16, ground_back), (right, 0, 60), grass, shadows=False)]
+    edges = [left] + [x for x, _, _ in doors] + [right]
+    for i in range(len(edges) - 1):
+        a = edges[i] + (16 if i else 0)
+        b = edges[i + 1]
+        if b > a:
+            boxes.append(Box((a, 0, -wall_depth), (b, wall_top, 0), bricks))
+    for x, wood, variant in doors:
+        boxes.append(Box((x, 32, -wall_depth), (x + 16, wall_top, 0), bricks))
+        boxes += leaf_boxes(door_sheet(wood, variant),
+                            lambda u, y, w, x=x: (x + u, y, -recess - THICK + w),
+                            glass=x if "glass" in variant else None)
+    view = View(((k, 0, -g), (0, -k, g)), origin, LIGHT)
+    return render(view, boxes, SKY, SUN, SHADOW, GLASS)
+
+
+# Three doors a block wide with a quarter block of wall between them, filling
+# the frame's width at two pixels a texel: one variant each, in woods far apart
+# in tone so each door reads on its own at 32 pixels.
+DOORS = ((3, "spruce", ""), (24, "cherry", "glass"), (45, "acacia", "barred"))
+K, G = 2, 1                             # icon pixels to a texel across, and in depth
+WALL_TOP, WALL_DEPTH, RECESS = 60, 16, 2
+ORIGIN = (0, 118)                       # where the foot of the wall's face meets the frame's left
+GROUND_BACK = -300                      # grass runs on behind the wall, seen through the windows
 
 
 def build_icon():
-    """One door, split down the middle: solid on the left, barred on the right.
-
-    Three variants side by side sounds like the better picture and is not - at sixteen pixels a
-    third of a door is five pixels wide, which is not enough of a door to recognise. Two halves of
-    one door still says the door changed, and stays legible.
-    """
-    ground = [[(28, 24, 20, 255)] * 16 for _ in range(16)]
-    solid = read(os.path.join(BLOCK, "oak_door_bottom.png"))
-    barred = read(os.path.join(BLOCK, "oak_barred_door_top.png"))
-
-    for y in range(16):
-        for x in range(16):
-            px = (solid if x < 8 else barred)[y][x]
-            if px[3]:
-                ground[y][x] = px
-    return scale(ground, 8)
+    return scene(DOORS, K, G, WALL_TOP, WALL_DEPTH, RECESS, ORIGIN, ground_back=GROUND_BACK)
 
 
 if __name__ == "__main__":
-    icon = build_icon()
-    assert len(icon) == 128 and len(icon[0]) == 128, "mod menu icons are 128x128"
-    write_png(OUT, icon)
+    write_png(OUT, build_icon())
