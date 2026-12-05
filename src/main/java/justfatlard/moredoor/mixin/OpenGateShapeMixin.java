@@ -2,13 +2,10 @@ package justfatlard.moredoor.mixin;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiPredicate;
-import justfatlard.pandorical.BlockMarkLookup;
-import justfatlard.pandorical.FenceGateLeaves;
+import justfatlard.pandorical.api.BlockMarkApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * drawn: vanilla's open model, or both posts and one leaf when it hangs from one of them.
  *
  * <p>A wide gate opens by moving its blocks out along its leaves, and each square is outlined and
- * collides as the piece of leaf it draws ({@link FenceGateLeaves}), within its own square: the tip
+ * collides as the piece of leaf it draws ({@link BlockMarkApi#gatePiece}), within its own square: the tip
  * reaches seven pixels into the next, which this square cannot be aimed at through. Its collision
  * stands as tall as a fence's, as a shut gate's does; a lone open gate keeps vanilla's none.
  */
@@ -89,10 +86,8 @@ public abstract class OpenGateShapeMixin {
 	/** The outline, or with {@code solid} the collision of a wide gate's piece (null for none of ours). */
 	@Unique
 	private static VoxelShape moredoor$shape(BlockState state, BlockGetter level, BlockPos pos, boolean solid) {
-		BiPredicate<BlockPos, String> marks = level instanceof LevelReader reader
-			? (at, mark) -> BlockMarkLookup.has(reader, at, mark) : (at, mark) -> false;
-		String piece = FenceGateLeaves.piece(level, pos, state, marks);
-		String side = FenceGateLeaves.side(marks, pos);
+		String piece = BlockMarkApi.gatePiece(level, pos, state);
+		String side = BlockMarkApi.gateSide(level, pos);
 		if (solid && piece == null) return null;
 		Direction facing = state.getValue(FenceGateBlock.FACING);
 		boolean wall = state.getValue(FenceGateBlock.IN_WALL);

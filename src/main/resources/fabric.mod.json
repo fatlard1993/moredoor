@@ -26,7 +26,7 @@
     "fabric-api": "${fabricApiVersion}",
     "minecraft": "${minecraftDependency}",
     "java": ">=25",
-    "pandorical": ">15.43.1"
+    "pandorical": ">=15.45.0"
   },
   "custom": {
     "modmenu": {
