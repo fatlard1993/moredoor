@@ -16,9 +16,9 @@ use the menus. Version targets live in `gradle.properties` (Minecraft, loader, F
 `generate_door_jambs.py`, `generate_recipes.py` and `generate_assets.py`
 cut the mod's art and data out of the vanilla jar. `generate_menu_icons.py` draws the pictures on
 the door, trapdoor and gate menus. All are deterministic; re-run them after a Minecraft version
-bump. Most only add and overwrite; `generate_gate_models.py`, `generate_door_models.py` and
-`generate_mega_doors.py` also remove the models of theirs they no longer write, so a renamed or
-dropped model leaves nothing behind.
+bump. Most only add and overwrite; `generate_gate_models.py`, `generate_door_models.py`,
+`generate_mega_doors.py` and `generate_trapdoor_models.py` also remove the models of theirs they
+no longer write, so a renamed or dropped model leaves nothing behind.
 
 ### Where the artwork comes from
 
@@ -30,7 +30,7 @@ None of it is drawn by hand. Vanilla drew both shapes already, so each is taken 
 
 **Depth for every door.** The eight door shapes are vanilla's own model names, rebuilt with depth and served above vanilla's copy through Pandorical, so vanilla's doors get the depth too and a resource pack's door retexture still reaches every one.
 
-**Banks drawn as one door.** Every leaf but the one with the handle is drawn from a copy of its sheet with the painted handle taken off - found by being the one thing on the swinging side that the hinge side of the same row never shows, so grey, brass, lighter wood and darker wood all count - and filled from the wood beside it. Stiles run down the rectangle's edges and rails along its top and bottom; inside, the sheet's interior is stretched across each leaf and its panels repeat.
+**Banks drawn as one door.** Every leaf but the one with the handle is drawn from a copy of its sheet with the painted handle taken off - found by being the one thing on the swinging side that the hinge side of the same row never shows, so grey, brass, lighter wood and darker wood all count - and filled from the wood beside it. Stiles run down the rectangle's edges and rails along its top and bottom; inside, the sheet's interior is stretched across each leaf and its panels repeat. A leaf is not a model of its own: each door ships ten pieces, a leaf with both stiles for each half, hand and row plus the handle, and Pandorical cuts away the stiles a leaf doesn't keep and stretches the middle as it draws. Trapdoors do the same with nine pieces per state.
 
 **Fence jambs** are in the planks of the door's wood and cut from the same strips of them a fence is, so beside a fence of that wood a jamb reads as the fence carried on.
 
