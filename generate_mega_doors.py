@@ -7,23 +7,27 @@ swinging edge of its bottom row. Every leaf inside the rectangle keeps only the 
 that lie on the rectangle's edge and stretches the sheet's interior across the rest, so the whole
 reads as one large door built to the opening rather than a grid of small ones.
 
-The eight ordinary models are the starting point. A leaf's model here is the same panel, frame
-and handle with pieces left out by position, named for what it keeps:
+A leaf is put together as it is drawn, from ten pieces per door:
 
-  door_mega_<bottom|top>_<left|right>[_open]_<flags>
+  door_mega_<bottom|top>_<left|right>          the leaf with both stiles, off the bank's edge row
+  door_mega_<bottom|top>_<left|right>_edge     the same on the edge row (the bottom row for a
+                                               bottom half, the top row for a top), with its rail
+  door_mega_bottom_<left|right>_handle         the handle, for the swinging leaf of the bottom row
 
-  l  a stile on the low-z edge        r  a stile on the high-z edge
-  t  the top rail (top half only)     b  the bottom rail (bottom half only)
-  h  the handle (bottom half only)    x  none of these
+left and right are the sheet's hand: a left-hung door shut, or a right-hung one open, reads it as
+it is painted, and the other two read it mirrored. Pandorical's client picks a leaf's pieces from
+the rectangle it finds and cuts the body across its width where the stiles meet the panel (FRAME
+pixels in from either side): a stile the leaf does not keep is dropped and the middle stretched
+over the room it leaves, the same stretch the sheet's interior always had. Then it turns the
+pieces by vanilla's own door rotation. A cut body is, face for face, the leaf this generator used
+to write whole, once per position in the bank.
 
-Pandorical's client picks one per leaf from the rectangle it finds, turned by vanilla's own
-blockstate rotation. The geometry is shared: every door's own copy is one line naming its sheets -
-the originals for the knob, and the handle-free copies from generate_plain_sheets.py for the
-leaf - generated here for every door the game ships and every one this mod adds. Deterministic.
+The geometry is shared: every door's own copy is one line naming its sheets - the originals for
+the knob, and the handle-free copies from generate_plain_sheets.py for the leaf - generated here
+for every door the game ships and every one this mod adds. Deterministic.
 
 Usage: python3 generate_mega_doors.py [jar]
 """
-import itertools
 import json
 import os
 import re
@@ -43,8 +47,9 @@ TEMPLATES = os.path.join(ASSETS, "minecraft/models/block")
 FULL_TEMPLATES = os.path.join(ASSETS, MOD_ID, "models/block")
 FULL_PREFIXES = {"barred": "template_full_", "glass": "template_full_glass_"}
 
-# The sheet's interior, between the stiles, which is what stretches across a leaf that has none.
-INNER = (FRAME, 16.0 - FRAME)
+# The leaf's columns across its width, low z to high: a stile, the middle, a stile. Each reads the
+# same columns of the sheet; the middle is what Pandorical stretches across a leaf without stiles.
+COLUMNS = ((0.0, FRAME), (FRAME, 16.0 - FRAME), (16.0 - FRAME, 16.0))
 
 
 def box(texture, x1, x2, y1, y2, z1, z2, u1, u2, v1, v2, flip, edge_uv=None):
@@ -66,103 +71,71 @@ def box(texture, x1, x2, y1, y2, z1, z2, u1, u2, v1, v2, flip, edge_uv=None):
     }
 
 
-def spans(low_stile, high_stile):
-    """How z maps onto the sheet's u for this leaf: (z1, z2, u1, u2) pieces, edge to edge."""
-    pieces = []
-    if low_stile:
-        pieces.append((0.0, FRAME, 0.0, FRAME))
-    inner_z = (FRAME if low_stile else 0.0, 16.0 - FRAME if high_stile else 16.0)
-    pieces.append((inner_z[0], inner_z[1], INNER[0], INNER[1]))
-    if high_stile:
-        pieces.append((16.0 - FRAME, 16.0, 16.0 - FRAME, 16.0))
-    return pieces
+def rows(half, edge):
+    """Which sheet rows the leaf shows down its 16 pixels: the outer rail's only on the edge row."""
+    if edge:
+        return 0.0, 16.0
+    return (FRAME, 16.0) if half == "top" else (0.0, 16.0 - FRAME)
 
 
-def rows(half, top_rail, bottom_rail):
-    """Which sheet rows the panel shows down its 16 pixels: the rail rows only where the rail is."""
-    v1 = 0.0 if (half == "top" and top_rail) or half == "bottom" else FRAME
-    v2 = 16.0 if (half == "bottom" and bottom_rail) or half == "top" else 16.0 - FRAME
-    if half == "top" and not top_rail:
-        v1, v2 = FRAME, 16.0
-    if half == "bottom" and not bottom_rail:
-        v1, v2 = 0.0, 16.0 - FRAME
-    return v1, v2
-
-
-def leaf(half, flip, low_stile, high_stile, top_rail, bottom_rail, handle, full=None):
+def body(half, flip, edge, full=None):
+    """A leaf with both stiles: a recessed panel, the stiles, the middle rail's share and, on the
+    edge row, the outer rail."""
     # The leaf is drawn from the sheet without its painted handle: a large door has one handle,
     # the knob below, and every leaf's sheet would otherwise show one. Only the knob reads the
     # original, which is where the handle's own pixels are.
     texture = "#bottom_plain" if half == "bottom" else "#top_plain"
-    v1, v2 = (0.0, 16.0) if full == "barred" else rows(half, top_rail, bottom_rail)
+    v1, v2 = (0.0, 16.0) if full == "barred" else rows(half, edge)
     elements = []
 
-    # The panel: recessed, the interior of the sheet stretched across whatever width is not stile.
-    # A full door has no rail over the panel's end on the rectangle's outer edge, so it is closed.
-    outer = ("up",) if half == "top" and top_rail else ("down",) if half == "bottom" and bottom_rail else ()
-    for z1, z2, u1, u2 in spans(low_stile, high_stile):
-        keep = outer if full and (u1, u2) == INNER else ()
+    # The panel, recessed, a column at a time so the middle stretches on its own. A full door has
+    # no rail over the panel's end on the rectangle's outer edge, so there the middle is closed.
+    outer = ("up",) if half == "top" else ("down",)
+    for z1, z2 in COLUMNS:
+        keep = outer if full and edge and (z1, z2) == COLUMNS[1] else ()
         elements.append(broad(box(texture, PANEL_INSET, THICK - PANEL_INSET, 0.0, 16.0, z1, z2,
-                                  u1, u2, v1, v2, flip), keep=keep))
+                                  z1, z2, v1, v2, flip), keep=keep))
 
-    # Stiles, only on the rectangle's edges.
-    if low_stile:
-        elements.append(box(texture, 0.0, THICK, 0.0, 16.0, 0.0, FRAME, 0.0, FRAME, v1, v2, flip))
-    if high_stile:
-        elements.append(box(texture, 0.0, THICK, 0.0, 16.0, 16.0 - FRAME, 16.0,
-                            16.0 - FRAME, 16.0, v1, v2, flip))
+    # The stiles.
+    for z1, z2 in (COLUMNS[0], COLUMNS[2]):
+        elements.append(box(texture, 0.0, THICK, 0.0, 16.0, z1, z2, z1, z2, v1, v2, flip))
 
-    # Rails: the middle one always, the outer one only on the rectangle's edge. Each runs
-    # between whatever stiles this leaf has, reading its own rows of the sheet.
-    rail_z = (FRAME if low_stile else 0.0, 16.0 - FRAME if high_stile else 16.0)
-    rails = []
-    if not full and half == "top":
-        rails.append((0.0, FRAME))                       # the middle rail's upper part
-        if top_rail:
-            rails.append((16.0 - FRAME, 16.0))
-    elif not full:
-        rails.append((16.0 - FRAME, 16.0))               # the middle rail's lower part
-        if bottom_rail:
-            rails.append((0.0, FRAME))
-    for y1, y2 in rails:
-        for z1, z2, u1, u2 in spans(low_stile, high_stile):
-            za, zb = max(z1, rail_z[0]), min(z2, rail_z[1])
-            if zb <= za:
-                continue
-            # The rail reads the sheet across its own span, the same stretch the panel uses.
-            ua = u1 + (u2 - u1) * (za - z1) / (z2 - z1)
-            ub = u1 + (u2 - u1) * (zb - z1) / (z2 - z1)
-            elements.append(box(texture, 0.0, THICK, y1, y2, za, zb, ua, ub, 16 - y2, 16 - y1, flip))
-
-    # The handle, on the bottom row only, standing up into the block above so it is one piece:
-    # its lower pixel from the bottom sheet, the rest from the top sheet's last rows.
-    if handle:
-        z1, z2 = (16 - HANDLE_U[1], 16 - HANDLE_U[0]) if flip else HANDLE_U
-        # The box flips the sheet again for a flipped leaf, so it is handed the mirrored
-        # columns and lands back on the handle's own. Handed the handle's columns outright it
-        # sampled the hinge side of the sheet: plain wood where the knob should be.
-        u1, u2 = (16 - HANDLE_U[1], 16 - HANDLE_U[0]) if flip else HANDLE_U
-        elements.append(box("#bottom", -HANDLE_PROUD, THICK + HANDLE_PROUD, 15.0, 16.0, z1, z2,
-                            u1, u2, 0.0, 1.0, flip, edge_uv=HANDLE_U))
-        elements.append(box("#top", -HANDLE_PROUD, THICK + HANDLE_PROUD, 16.0, 18.0, z1, z2,
-                            u1, u2, 14.0, 16.0, flip, edge_uv=HANDLE_U))
-    return seamless(elements, half, low_stile, high_stile)
+    # Rails run between the stiles, reading their own rows of the sheet: the middle rail's share
+    # always, the outer rail on the edge row.
+    if not full:
+        rails = [(0.0, FRAME)] if half == "top" else [(16.0 - FRAME, 16.0)]
+        if edge:
+            rails.append((16.0 - FRAME, 16.0) if half == "top" else (0.0, FRAME))
+        z1, z2 = COLUMNS[1]
+        for y1, y2 in rails:
+            elements.append(box(texture, 0.0, THICK, y1, y2, z1, z2, z1, z2, 16 - y2, 16 - y1, flip))
+    return seamless(elements, half)
 
 
-def flags_name(low_stile, high_stile, top_rail, bottom_rail, handle):
-    name = "".join(c for c, on in (("l", low_stile), ("r", high_stile), ("t", top_rail),
-                                   ("b", bottom_rail), ("h", handle)) if on)
-    return name or "x"
+def handle(flip):
+    """The knob, standing up into the block above so it is one piece: its lower pixel from the
+    bottom sheet, the rest from the top sheet's last rows."""
+    z1, z2 = (16 - HANDLE_U[1], 16 - HANDLE_U[0]) if flip else HANDLE_U
+    # The box flips the sheet again for a flipped leaf, so it is handed the mirrored columns and
+    # lands back on the handle's own. Handed the handle's columns outright it sampled the hinge
+    # side of the sheet: plain wood where the knob should be.
+    u1, u2 = (16 - HANDLE_U[1], 16 - HANDLE_U[0]) if flip else HANDLE_U
+    return seamless([
+        box("#bottom", -HANDLE_PROUD, THICK + HANDLE_PROUD, 15.0, 16.0, z1, z2,
+            u1, u2, 0.0, 1.0, flip, edge_uv=HANDLE_U),
+        box("#top", -HANDLE_PROUD, THICK + HANDLE_PROUD, 16.0, 18.0, z1, z2,
+            u1, u2, 14.0, 16.0, flip, edge_uv=HANDLE_U),
+    ], "bottom")
 
 
-def combos(half):
-    for low, high in itertools.product((False, True), repeat=2):
-        if half == "top":
-            for top in (False, True):
-                yield low, high, top, False, False
-        else:
-            for bottom, handle in itertools.product((False, True), repeat=2):
-                yield low, high, False, bottom, handle
+def pieces(full=None):
+    """Every piece, by name."""
+    for half in ("bottom", "top"):
+        for hand, flip in (("left", False), ("right", True)):
+            for edge in (False, True):
+                yield "door_mega_%s_%s%s" % (half, hand, "_edge" if edge else ""), body(half, flip, edge, full)
+            if half == "bottom":
+                yield "door_mega_bottom_%s_handle" % hand, handle(flip)
 
 
 def write(path, model):
@@ -173,33 +146,29 @@ def write(path, model):
 
 
 def prune():
-    """Remove the full doors' mega templates, under any name they have had, before writing."""
-    for file in os.listdir(FULL_TEMPLATES):
-        if re.match(r"(template_)?full_(glass_)?door_mega_.*\.json$", file):
-            os.remove(os.path.join(FULL_TEMPLATES, file))
+    """Remove every mega door model, under any name it has had, before writing: the templates and
+    each door's copies, in both namespaces. A trapdoor's (oak_trapdoor_mega_...) is not matched."""
+    for folder in (TEMPLATES, FULL_TEMPLATES):
+        for file in os.listdir(folder):
+            if re.match(r"(.*_)?door_mega_.*\.json$", file):
+                os.remove(os.path.join(folder, file))
 
 
 def main():
     prune()
     templates = 0
     names = []
-    for half in ("bottom", "top"):
-        for hinge in ("left", "right"):
-            for openness in ("", "_open"):
-                flip = (hinge == "right") != (openness == "_open")
-                for low, high, top, bottom, handle in combos(half):
-                    name = "door_mega_%s_%s%s_%s" % (half, hinge, openness,
-                                                     flags_name(low, high, top, bottom, handle))
-                    texture = "#bottom_plain" if half == "bottom" else "#top_plain"
-                    families = [(TEMPLATES, "", None)] + [
-                        (FULL_TEMPLATES, prefix, kind) for kind, prefix in FULL_PREFIXES.items()]
-                    for folder, prefix, kind in families:
-                        write(os.path.join(folder, prefix + name + ".json"), {
-                            "ambientocclusion": False,
-                            "textures": {"particle": texture},
-                            "elements": leaf(half, flip, low, high, top, bottom, handle, kind)})
-                        templates += 1
-                    names.append(name)
+    families = [(TEMPLATES, "", None)] + [(FULL_TEMPLATES, prefix, kind) for kind, prefix in FULL_PREFIXES.items()]
+    for folder, prefix, kind in families:
+        for name, elements in pieces(kind):
+            texture = "#top_plain" if name.startswith("door_mega_top_") else "#bottom_plain"
+            write(os.path.join(folder, prefix + name + ".json"), {
+                "ambientocclusion": False,
+                "textures": {"particle": texture},
+                "elements": elements})
+            templates += 1
+            if kind is None:
+                names.append(name)
 
     # Every door's own copies: one line each, naming its sheets.
     doors = []
@@ -232,7 +201,7 @@ def main():
                    "textures": {"bottom": textures["bottom"], "top": textures["top"],
                                 "bottom_plain": plain + "_bottom", "top_plain": plain + "_top"}})
             copies += 1
-    print("wrote %d mega door templates and %d copies for %d doors" % (templates, copies, len(doors)))
+    print("wrote %d mega door pieces and %d copies for %d doors" % (templates, copies, len(doors)))
 
 
 if __name__ == "__main__":

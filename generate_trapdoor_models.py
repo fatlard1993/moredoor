@@ -7,18 +7,29 @@ rectangle's edge, and stretches the sheet's interior across the rest, so a two-b
 reads as one hatch built to the hole. The same for a rectangle of open trapdoors standing
 against a wall, which is a shutter.
 
-Named for the state and the sides kept, in the sheet's own terms:
+A tile is put together as it is drawn, from nine pieces per state, in the sheet's own terms:
 
-  trapdoor_mega_<bottom|top|open>_<flags>     l: u=0 side   r: u=16 side   t: v=0 side   b: v=16 side
+  trapdoor_mega_<bottom|top|open>                    the sheet's two broad faces, whole frame
+  trapdoor_mega_<state>_rims_u_<x|l|r|lr>            the slab's thin edges along u, on its t and
+                                                     b sides, for a tile keeping the u sides named
+  trapdoor_mega_<state>_rims_v_<x|t|b|tb>            the thin edges along v, on its l and r sides
+
+  l: u=0 side   r: u=16 side   t: v=0 side   b: v=16 side
 
 Lying flat, u runs east and v runs south; standing open, u runs along the wall and v runs down
-from the top. Pandorical's client picks one per tile from the rectangle it finds and turns the
-open ones for their facing. The geometry is shared; each trapdoor's copy is one line naming its
-sheet. Deterministic. Usage: python3 generate_trapdoor_models.py [jar]
+from the top. Pandorical's client cuts the sheet across both axes where the frame meets the panel
+(FRAME pixels in), drops the sides of the frame a tile does not keep and stretches the middle
+over the room they leave - the stretch the sheet's interior always had - and turns the open
+pieces for their facing. The rims are not stretched: each reads the sheet at its own place, so a
+tile takes the one cut for the sides it keeps. Sheet and rims together are, face for face, the
+tile this generator used to write whole, sixteen per state.
+
+The geometry is shared; each trapdoor's copy is one line naming its sheet. Deterministic.
+Usage: python3 generate_trapdoor_models.py [jar]
 """
-import itertools
 import json
 import os
+import re
 import zipfile
 
 from generate_door_jambs import find_jar
@@ -96,8 +107,36 @@ def tile(state, l, r, t, b):
     return elements
 
 
+# The faces that are the sheet itself, by state: the rest are the slab's thin edges.
+BROAD = {"bottom": ("up", "down"), "top": ("up", "down"), "open": ("north", "south")}
+# The rims along u lie on the t and b sides of the sheet; the rims along v on the l and r sides.
+RIMS_U = {"bottom": ("north", "south"), "top": ("north", "south"), "open": ("up", "down")}
+RIMS_V = {"bottom": ("west", "east"), "top": ("west", "east"), "open": ("west", "east")}
+
+
+def only(elements, sides):
+    """The elements with only the named faces, and none left with no face at all."""
+    kept = []
+    for e in elements:
+        faces = {side: f for side, f in e["faces"].items() if side in sides}
+        if faces:
+            kept.append(dict(e, faces=faces))
+    return kept
+
+
 def flags_name(l, r, t, b):
     return "".join(c for c, on in (("l", l), ("r", r), ("t", t), ("b", b)) if on) or "x"
+
+
+def parts(state):
+    """Every piece of one state, by name."""
+    yield "trapdoor_mega_%s" % state, only(tile(state, True, True, True, True), BROAD[state])
+    for low, high in ((False, False), (True, False), (False, True), (True, True)):
+        yield ("trapdoor_mega_%s_rims_u_%s" % (state, flags_name(low, high, False, False)),
+               only(tile(state, low, high, False, False), RIMS_U[state]))
+    for low, high in ((False, False), (True, False), (False, True), (True, True)):
+        yield ("trapdoor_mega_%s_rims_v_%s" % (state, flags_name(False, False, low, high)),
+               only(tile(state, False, False, low, high), RIMS_V[state]))
 
 
 def write(path, model):
@@ -107,22 +146,24 @@ def write(path, model):
         f.write("\n")
 
 
+def prune():
+    """Remove every mega trapdoor model, under any name it has had, before writing."""
+    for folder in (TEMPLATES, os.path.join(ASSETS, MOD_ID, "models/block")):
+        for file in os.listdir(folder):
+            if re.match(r"(.*_)?trapdoor_mega_.*\.json$", file):
+                os.remove(os.path.join(folder, file))
+
+
 def main():
+    prune()
     names = []
     for state in ("bottom", "top", "open"):
-        for l, r, t, b in itertools.product((False, True), repeat=4):
-            name = "trapdoor_mega_%s_%s" % (state, flags_name(l, r, t, b))
-            write(os.path.join(TEMPLATES, name + ".json"),
-                  {"parent": "block/thin_block" if state != "open" else None,
-                   "textures": {"particle": "#texture"}, "elements": tile(state, l, r, t, b)})
+        for name, elements in parts(state):
+            model = {"textures": {"particle": "#texture"}, "elements": elements}
+            if state != "open":
+                model = {"parent": "block/thin_block", **model}
+            write(os.path.join(TEMPLATES, name + ".json"), model)
             names.append(name)
-    # A null parent is not a parent; take it back out where it was not wanted.
-    for name in names:
-        path = os.path.join(TEMPLATES, name + ".json")
-        model = json.load(open(path))
-        if model.get("parent") is None:
-            model.pop("parent", None)
-            write(path, model)
 
     trapdoors = []
     with zipfile.ZipFile(find_jar()) as jar:
@@ -147,7 +188,7 @@ def main():
             write(os.path.join(ASSETS, namespace, "models/block", trapdoor + name[len("trapdoor"):] + ".json"),
                   {"parent": "minecraft:block/" + name, "textures": {"texture": texture}})
             copies += 1
-    print("wrote %d trapdoor templates and %d copies for %d trapdoors" % (len(names), copies, len(trapdoors)))
+    print("wrote %d mega trapdoor pieces and %d copies for %d trapdoors" % (len(names), copies, len(trapdoors)))
 
 
 if __name__ == "__main__":
