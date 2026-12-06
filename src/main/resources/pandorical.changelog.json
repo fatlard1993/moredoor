@@ -3,6 +3,13 @@
     "Doors with depth, doors that lock, doors that swing together, and six variants of every door and four of every trapdoor, for every material in the game."
   ],
   "versions": {
+    "1.0.18": [
+      "Door jambs ship one model per door, half, hinge, open state and side, drawn facing east, which Pandorical turns to the door's facing: 336 files instead of 1,344, regenerated from the current door templates.",
+      "Moredoor asks for a Pandorical released after 15.43.0, the first to turn its door jambs to the door's facing, so an older one is refused rather than drawing every jamb facing east.",
+      "Moredoor asks for a Pandorical released after 15.43.1, since 15.43.1 went out without turning door jambs.",
+      "Mega doors ship ten pieces per door and mega trapdoors nine per state, which Pandorical cuts to each leaf's place in its bank: 3,757 model files instead of 14,736, face for face the same doors.",
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
+    ],
     "1.0.17": [
       "A door, gate or trapdoor menu left open when its player leaves is forgotten then, and every one when the server stops.",
       "A mod menu icon: a solid spruce, a glass cherry and a barred acacia door shut side by side in a stone brick wall, their proud frames and handles casting shadows."
