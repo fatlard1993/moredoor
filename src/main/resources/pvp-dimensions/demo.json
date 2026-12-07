@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Doorman", "disguise": "minecraft:villager" },
     "name": "Moredoor",
     "icon": "moredoor-justfatlard:oak_glass_door",
     "about": [
