@@ -3,6 +3,10 @@
     "Doors with depth, doors that lock, doors that swing together, and six variants of every door and four of every trapdoor, for every material in the game."
   ],
   "versions": {
+    "1.0.19": [
+      "An open gate's outline and collision read the gate through pandorical's public rule, the one it draws by, and need pandorical 15.45.0.",
+      "The demo's guide is Doorman as a villager, where npcd is installed."
+    ],
     "1.0.18": [
       "Door jambs ship one model per door, half, hinge, open state and side, drawn facing east, which Pandorical turns to the door's facing: 336 files instead of 1,344, regenerated from the current door templates.",
       "Moredoor asks for a Pandorical released after 15.43.0, the first to turn its door jambs to the door's facing, so an older one is refused rather than drawing every jamb facing east.",
