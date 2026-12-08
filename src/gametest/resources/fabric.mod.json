@@ -10,7 +10,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.moredoor.gametest.SmokeTest",
 			"justfatlard.moredoor.gametest.Showcase",
-			"justfatlard.moredoor.gametest.MegaLook"
+			"justfatlard.moredoor.gametest.MegaLook",
+			"justfatlard.moredoor.gametest.CreativeTabPlacing"
 		]
 	},
 	"depends": {

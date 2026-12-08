@@ -5,14 +5,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -55,6 +59,38 @@ public final class Moredoor {
 		}
 		Main.LOGGER.info("[{}] Registered {} doors and trapdoors across {} materials",
 			Main.MOD_ID, registered.size(), materials.size());
+		creativeTabs();
+	}
+
+	/**
+	 * Each wood's doors straight after its vanilla door in Building Blocks, and its trapdoors after
+	 * its vanilla trapdoor. Redstone Blocks shows vanilla's oak door and trapdoor as the wooden
+	 * kind, so only the oak ones join it there, after the iron door and the iron trapdoor.
+	 */
+	private static void creativeTabs() {
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
+			for (DoorMaterials material : materials) {
+				output.insertAfter(material.door(), variants(DOORS, material, true));
+				output.insertAfter(material.trapdoor(), variants(TRAPDOORS, material, false));
+			}
+		});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(output -> {
+			for (DoorMaterials material : materials) {
+				if (material.door() != Blocks.OAK_DOOR) continue;
+				output.insertAfter(Items.IRON_DOOR, variants(DOORS, material, true));
+				output.insertAfter(Items.IRON_TRAPDOOR, variants(TRAPDOORS, material, false));
+			}
+		});
+	}
+
+	/** One material's doors or trapdoors, in {@link DoorVariant} order. */
+	private static Block[] variants(Map<String, Block> registered, DoorMaterials material, boolean doors) {
+		DoorVariant[] all = DoorVariant.values();
+		Block[] found = new Block[all.length];
+		for (int i = 0; i < all.length; i++) {
+			found[i] = registered.get(doors ? all[i].doorName(material.name()) : all[i].trapdoorName(material.name()));
+		}
+		return found;
 	}
 
 	private static Block door(DoorMaterials material, DoorVariant variant) {
