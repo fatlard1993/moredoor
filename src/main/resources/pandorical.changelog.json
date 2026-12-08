@@ -3,6 +3,9 @@
     "Doors with depth, doors that lock, doors that swing together, and six variants of every door and four of every trapdoor, for every material in the game."
   ],
   "versions": {
+    "1.0.20": [
+      "Every wood's doors are in the Building Blocks tab after its vanilla door and its trapdoors after its vanilla trapdoor, and the oak ones in the Redstone Blocks tab after the iron door and iron trapdoor, where before they were in no creative tab at all."
+    ],
     "1.0.19": [
       "An open gate's outline and collision read the gate through pandorical's public rule, the one it draws by, and need pandorical 15.45.0.",
       "The demo's guide is Doorman as a villager, where npcd is installed."
