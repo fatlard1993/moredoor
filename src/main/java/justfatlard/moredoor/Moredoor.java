@@ -148,7 +148,7 @@ public final class Moredoor {
 	 * sounding like the wood it is made of, without a second copy of vanilla's table here.
 	 */
 	private static BlockSetType setTypeFor(DoorMaterials material) {
-		return material.door() instanceof DoorBlock door ? door.type() : BlockSetType.OAK;
+		return material.door() instanceof DoorBlock door ? door.type() : BlockSetType.DEFAULT_WOOD;
 	}
 
 	private static ResourceKey<Block> blockKey(String name) {

@@ -136,7 +136,7 @@ public final class GateMove {
 	/** The knock and the chips off the block, and nothing in words, as a door does. */
 	private static void struck(ServerLevel level, BlockPos at) {
 		BlockState wall = level.getBlockState(at);
-		level.playSound(null, at, wall.getSoundType().getHitSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+		wall.getSounds(level).hitSound().ifPresent(sound -> level.playSound(null, at, sound.value(), SoundSource.BLOCKS, 1.0F, 0.8F));
 		if (!wall.isAir()) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wall),
 				at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0);

@@ -18,6 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import net.minecraft.commands.CommandPermissionLevels;
 /**
  * Letting somebody else through your door.
  *
@@ -48,12 +49,12 @@ public final class DoorCommands {
 				.executes(context -> unlock(context.getSource())))
 			// For operators and test rigs: hang the door at a position without the menu.
 			.then(Commands.literal("hang")
-				.requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
-					.then(Commands.argument("swing", com.mojang.brigadier.arguments.StringArgumentType.word())
+					.then(Commands.argument("swing", net.minecraft.commands.arguments.StringArgument.word())
 						.executes(context -> hang(context.getSource(),
 							net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(context, "pos"),
-							com.mojang.brigadier.arguments.StringArgumentType.getString(context, "swing")))))));
+							net.minecraft.commands.arguments.StringArgument.getString(context, "swing")))))));
 	}
 
 	private static int hang(CommandSourceStack source, BlockPos pos, String swingName) {

@@ -367,7 +367,7 @@ public final class DoorSwing {
 			// as it is a door in trouble, and a mechanism that narrates itself every cycle is worse
 			// than one that says nothing.
 			BlockState wall = level.getBlockState(dest);
-			level.playSound(null, dest, wall.getSoundType().getHitSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+			wall.getSounds(level).hitSound().ifPresent(sound -> level.playSound(null, dest, sound.value(), SoundSource.BLOCKS, 1.0F, 0.8F));
 			if (!wall.isAir()) {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wall),
 					dest.getX() + 0.5, dest.getY() + 0.5, dest.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0);
