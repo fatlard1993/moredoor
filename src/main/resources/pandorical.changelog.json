@@ -3,6 +3,9 @@
     "Doors with depth, doors that lock, doors that swing together, and six variants of every door and four of every trapdoor, for every material in the game."
   ],
   "versions": {
+    "1.0.21": [
+      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+    ],
     "1.0.20": [
       "Every wood's doors are in the Building Blocks tab after its vanilla door and its trapdoors after its vanilla trapdoor, and the oak ones in the Redstone Blocks tab after the iron door and iron trapdoor, where before they were in no creative tab at all."
     ],
