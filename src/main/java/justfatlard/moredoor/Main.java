@@ -58,9 +58,12 @@ public class Main implements ModInitializer {
 			shipOverride("minecraft/models/block/" + name + ".json");
 		}
 
+		// Each stands in as its own wood's vanilla door or trapdoor, not oak's: the stand-in is what
+		// its player hears stepping on, hitting and breaking it, and what sets the open and close
+		// sounds, so an oak stand-in made every cherry, bamboo and nether door sound like oak.
 		for (var door : Moredoor.DOORS.entrySet()) {
 			PandoricalApi.content().registerBlock(MOD_ID + ":" + door.getKey(),
-				new BlockRegistration().baseBlock("minecraft:oak_door")
+				new BlockRegistration().baseBlock(Moredoor.vanillaOf(door.getValue()))
 					// The server answers every click on a door: the bank, the lock, the turn. A
 					// client left to guess predicted placing whatever it held against the door
 					// while the server swung the door instead, and the held item vanished from
@@ -72,7 +75,7 @@ public class Main implements ModInitializer {
 		}
 		for (var trap : Moredoor.TRAPDOORS.entrySet()) {
 			PandoricalApi.content().registerBlock(MOD_ID + ":" + trap.getKey(),
-				new BlockRegistration().baseBlock("minecraft:oak_trapdoor")
+				new BlockRegistration().baseBlock(Moredoor.vanillaOf(trap.getValue()))
 					.interactive()
 					.model(MOD_ID + ":block/" + trap.getKey() + "_bottom"));
 			PandoricalApi.content().registerItem(MOD_ID + ":" + trap.getKey(),

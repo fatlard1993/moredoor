@@ -11,7 +11,8 @@
 			"justfatlard.moredoor.gametest.SmokeTest",
 			"justfatlard.moredoor.gametest.Showcase",
 			"justfatlard.moredoor.gametest.MegaLook",
-			"justfatlard.moredoor.gametest.CreativeTabPlacing"
+			"justfatlard.moredoor.gametest.CreativeTabPlacing",
+			"justfatlard.moredoor.gametest.StandInsSoundAlike"
 		]
 	},
 	"depends": {
