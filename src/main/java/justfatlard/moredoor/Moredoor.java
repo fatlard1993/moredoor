@@ -44,6 +44,9 @@ public final class Moredoor {
 	/** Every trapdoor, likewise. */
 	public static final Map<String, Block> TRAPDOORS = new LinkedHashMap<>();
 
+	/** Each door and trapdoor's vanilla original, by id: what a client's stand-in is built from. */
+	private static final Map<Block, String> VANILLA = new LinkedHashMap<>();
+
 	/** The materials found at registration time, kept so the rest of the mod can walk them. */
 	public static List<DoorMaterials> materials = List.of();
 
@@ -101,6 +104,7 @@ public final class Moredoor {
 			settings(material, variant).setId(key));
 
 		DOORS.put(name, place(name, key, block));
+		VANILLA.put(block, BuiltInRegistries.BLOCK.getKey(material.door()).toString());
 		return block;
 	}
 
@@ -112,6 +116,7 @@ public final class Moredoor {
 			settings(material, variant).setId(key));
 
 		TRAPDOORS.put(name, place(name, key, block));
+		VANILLA.put(block, BuiltInRegistries.BLOCK.getKey(material.trapdoor()).toString());
 		return block;
 	}
 
@@ -149,6 +154,13 @@ public final class Moredoor {
 	 */
 	private static BlockSetType setTypeFor(DoorMaterials material) {
 		return material.door() instanceof DoorBlock door ? door.type() : BlockSetType.DEFAULT_WOOD;
+	}
+
+	/** The vanilla door or trapdoor this one is a variant of, as an id. */
+	public static String vanillaOf(Block block) {
+		String id = VANILLA.get(block);
+		if (id == null) throw new IllegalArgumentException(block + " is not one of this mod's doors");
+		return id;
 	}
 
 	private static ResourceKey<Block> blockKey(String name) {
