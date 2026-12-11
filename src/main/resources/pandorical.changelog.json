@@ -3,6 +3,9 @@
     "Doors with depth, doors that lock, doors that swing together, and six variants of every door and four of every trapdoor, for every material in the game."
   ],
   "versions": {
+    "1.0.22": [
+      "Each wood's doors and trapdoors sound of that wood to the player using them too, where cherry, bamboo, crimson and warped ones sounded of oak."
+    ],
     "1.0.21": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
     ],
