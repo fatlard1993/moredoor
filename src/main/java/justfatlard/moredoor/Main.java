@@ -13,6 +13,7 @@ public class Main implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		justfatlard.pandorical.api.PandoricalApi.commandHelp().describe("/doors", "Lock the door you are looking at, and let other players through it or not");
 		Moredoor.register();
 		DoorInteraction.register();
 		DoorSwing.init();
