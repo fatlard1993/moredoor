@@ -34,7 +34,6 @@
       "The Door menu uses the chest's and the ship's words and pictures: Who has it, Lock, Unlock, Share, Unshare."
     ],
     "1.0.13": [
-      "Open gates and sliding doors in unloaded chunks wait to be loaded instead of loading their chunks every tick.",
       "Shut fence gates keep vanilla's cached shapes; only open ones are worked out from their neighbours.",
       "An open gate or sliding door beside a chunk that isn't loaded waits for it, even when its signal comes through a block."
     ],
