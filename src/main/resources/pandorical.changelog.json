@@ -15,7 +15,7 @@
     ],
     "1.0.19": [
       "An open gate's outline and collision read the gate through pandorical's public rule, the one it draws by, and need pandorical 15.45.0.",
-      "The demo's guide is Doorman as a villager, where npcd is installed."
+      "Doorman, a villager, meets you in its demo."
     ],
     "1.0.18": [
       "Door jambs ship one model per door, half, hinge, open state and side, drawn facing east, which Pandorical turns to the door's facing: 336 files instead of 1,344, regenerated from the current door templates.",
@@ -38,7 +38,7 @@
       "An open gate or sliding door beside a chunk that isn't loaded waits for it, even when its signal comes through a block."
     ],
     "1.0.12": [
-      "A demo to play in PvP Dimensions' onboarding."
+      "A short demo to play, from Play demo on its page in the mod menu."
     ],
     "1.0.11": [
       "An iron ingot no longer locks a door; /doors lock and the door's menu do."
