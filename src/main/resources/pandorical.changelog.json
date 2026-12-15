@@ -1,7 +1,8 @@
 {
   "overview": [
-    "Doors with depth, doors that lock, doors that swing together, and six variants of every door and four of every trapdoor, for every material in the game."
+    "Doors with depth, doors that lock, and doors that swing together: build a wall of them and it opens as one gatehouse. Six doors and four trapdoors for every wood."
   ],
+  "group": "Building",
   "versions": {
     "1.0.22": [
       "Each wood's doors and trapdoors sound of that wood to the player using them too, where cherry, bamboo, crimson and warped ones sounded of oak."

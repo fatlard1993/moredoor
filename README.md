@@ -42,6 +42,8 @@ Only the owner, players they have let in, and operators can break, turn or re-ha
 
 ## A Door Is Made Of Squares
 
+Doors of one kind, hung on the same side and filling a rectangle, are one door whatever its size. A leaf that breaks the rectangle (one missing from a corner, one hung the other way) is a door of its own.
+
 The controls:
 
 - **Place a door against another** and it takes that door's facing and hinge, so a door grows the way it was started.
@@ -49,9 +51,6 @@ The controls:
 - **Sneak and place a door on top of another** and it stands there, so a door can be taller than two blocks.
 - **Sneak and right-click a door with an empty hand** to open its menu: how it hangs, how it slides, joining and cutting loose, and the lock.
 - **Sneak and right-click a door with an axe** to turn it in place: hinge first, then facing, eight clicks back to the start. Iron doors take a pickaxe. A locked door turns only for its owner.
-- `/doors hang` re-hangs a door from the command line (operators; see Commands).
-
-Doors of one kind, hung on the same side and filling a rectangle, are one door whatever its size. A leaf that breaks the rectangle (one missing from a corner, one hung the other way) is a door of its own.
 
 ### The menu
 
@@ -86,7 +85,7 @@ They open together too, with one sound: trapdoors of one kind, touching, at the 
 
 ## Doors Connect To Fences
 
-Fences connect to doors, so a fence line runs right up to a door with no post standing alone beside it. Where a fence meets a door the door gets a jamb, a post and two short rails in the door's wood, as tall as the fence: a fence one high jambs the lower half, a fence stacked two high jambs both. Pandorical clients see the jamb; vanilla clients see a small gap.
+Fences connect to doors, so a fence line runs right up to a door with no post standing alone beside it. Where a fence meets a door the door gets a jamb, a post and two short rails in the door's wood, as tall as the fence: a fence one high jambs the lower half, a fence stacked two high jambs both.
 
 ## Large Gates
 
@@ -98,7 +97,7 @@ A gate more than one wide opens the way the large doors do: its blocks really sw
 
 ## Commands
 
-All but the last act on the door you are looking at, within 6 blocks.
+Each acts on the door you are looking at, within 6 blocks.
 
 | command | who | does |
 | --- | --- | --- |
@@ -107,18 +106,25 @@ All but the last act on the door you are looking at, within 6 blocks.
 | `/doors list` | anyone | who locked the door and who they let through |
 | `/doors lock` | anyone | locks the door you are looking at |
 | `/doors unlock` | owner, operators | removes the lock |
-| `/doors hang <pos> <swing>` | operators | hangs the whole door at that position; swing is `left`, `right`, `slide_left`, `slide_right`, `slide_up` or `slide_down` |
 
 With Pandorical's action menus, a "Door" menu offers Who has it, Lock, Unlock, Share and Unshare as buttons, in the same words as the chest's and the ship's locks.
 
-## Pandorical
+## For server owners
 
-Moredoor goes on the server only, and **Pandorical is required there and on every player's client**: the door and trapdoor variants are new blocks, and a client without Pandorical has no entry for them. Pandorical also draws the depth, the joined doors, hatches and gates, and the jambs, and opens the sneak right-click menus for doors, trapdoors and gates.
+### Pandorical
 
-## Development
+Moredoor goes on the server only, and **Pandorical is required there and on every player's client**: the door and trapdoor variants are new blocks, and a client without Pandorical has no entry for them. Pandorical also draws the depth, the joined doors, hatches and gates, and the jambs, and opens the sneak right-click menus for doors, trapdoors and gates. Pandorical clients see the jamb where a fence meets a door; vanilla clients see a small gap.
+
+### Operator commands
+
+| command | who | does |
+| --- | --- | --- |
+| `/doors hang <pos> <swing>` | operators | hangs the whole door at that position; swing is `left`, `right`, `slide_left`, `slide_right`, `slide_up` or `slide_down` |
+
+### Development
 
 Installing and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
