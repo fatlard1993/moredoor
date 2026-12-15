@@ -121,6 +121,10 @@ Moredoor goes on the server only, and **Pandorical is required there and on ever
 | --- | --- | --- |
 | `/doors hang <pos> <swing>` | operators | hangs the whole door at that position; swing is `left`, `right`, `slide_left`, `slide_right`, `slide_up` or `slide_down` |
 
+### Mods that do the same job
+
+Couplings and Double Doors open doors, trapdoors and gates together too. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+
 ### Development
 
 Installing and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).

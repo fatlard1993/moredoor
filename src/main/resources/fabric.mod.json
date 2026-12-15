@@ -28,6 +28,10 @@
     "java": ">=25",
     "pandorical": ">=15.45.0"
   },
+  "conflicts": {
+    "couplings": "*",
+    "doubledoors": "*"
+  },
   "custom": {
     "modmenu": {
       "links": {
