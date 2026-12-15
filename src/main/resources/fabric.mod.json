@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/moredoor"
+    "sources": "https://github.com/fatlard1993/moredoor",
+    "issues": "https://github.com/fatlard1993/moredoor/issues"
   },
   "license": "MIT",
   "icon": "assets/moredoor-justfatlard/icon.png",
