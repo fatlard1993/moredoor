@@ -4,6 +4,10 @@
   ],
   "group": "Building",
   "versions": {
+    "1.0.23": [
+      "Names the mods that do the same job as conflicts, so the loader says so at startup, and the readme says why.",
+      "Its commands say what they are for, on its page in the mod menu."
+    ],
     "1.0.22": [
       "Each wood's doors and trapdoors sound of that wood to the player using them too, where cherry, bamboo, crimson and warped ones sounded of oak."
     ],
