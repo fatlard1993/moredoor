@@ -4,8 +4,7 @@
 
 Doors with depth, doors that lock, doors that swing together, and the same six variants for every wood in the game.
 
-![Oak's six doors side by side in one wall: solid, classic, glass, barred, full glass, full barred](doors.png)
-![A barred door up close: the frame standing proud of the recessed panels, the handle casting its own shadow](door-depth.png)
+![Oak's six doors side by side in one wall: solid, classic, glass, barred, full glass, full barred](screenshots/doors.jpg)
 
 ## Six doors per wood
 
@@ -29,6 +28,8 @@ Where a wood already owns a shape it keeps it exactly: dark oak's solid door and
 ## Doors are not flat
 
 Every door is drawn with depth: a frame standing proud of a recessed panel, and a handle that sticks out far enough to cast a shadow. That covers vanilla's twenty-two doors as well as the seventy-eight here, and a resource pack that retextures doors still retextures all of them.
+
+![A barred door up close: the frame standing proud of the recessed panels, the handle casting its own shadow](screenshots/door-depth.jpg)
 
 ## Locked doors
 
