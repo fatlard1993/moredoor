@@ -105,9 +105,14 @@ public abstract class DoorSwingMixin {
 			ItemStack stack, CallbackInfo ci) {
 		if (!(level instanceof ServerLevel serverLevel)) return;
 		BlockPos foot = DoorBank.footOf(pos, state);
+		DoorSwings swings = DoorSwings.get(serverLevel);
+		// A new door, not the one that stood here before. The records are kept by position, and the
+		// old door may have gone by explosion or piston with nobody told: one cut loose there left
+		// its replacement opening alone beside the leaf it was placed to pair with.
+		swings.forgetSetting(serverLevel, foot);
+		swings.setDetached(serverLevel, foot, false);
 		BlockPos nearFoot = neighbourFoot(level, foot, state);
 		if (nearFoot == null) return;
-		DoorSwings swings = DoorSwings.get(serverLevel);
 		swings.setSetting(serverLevel, foot, swings.settingOf(nearFoot, level.getBlockState(nearFoot)));
 	}
 

@@ -50,7 +50,7 @@ public final class DoorInteraction {
 			return false;
 		});
 
-		// And a door that is gone is not locked any more, nor hung any way, nor open.
+		// And a door that is gone is not locked any more, nor hung any way, nor cut loose, nor open.
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (!(level instanceof ServerLevel serverLevel)) return;
 			DoorSwings swings = DoorSwings.get(serverLevel);
@@ -60,6 +60,7 @@ public final class DoorInteraction {
 				BlockPos foot = DoorBank.footOf(pos, state);
 				DoorLocks.get(serverLevel).forget(foot);
 				swings.forgetSetting(serverLevel, foot);
+				swings.setDetached(serverLevel, foot, false);
 			}
 		});
 	}
