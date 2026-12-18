@@ -240,14 +240,15 @@ OPENINGS = {
     "full_barred_": FULL,
 }
 
-# A trapdoor is one face, so it gets one opening rather than a pair.
+# A trapdoor is one face, so it gets one opening rather than a pair: three pixels in on every
+# side, which is as deep as the slab. Its edges read the sheet's first three rows on its own and
+# its last three in a bank of them, and a hole two in showed glass or bars along the edge.
 TRAP_OPENINGS = {
-    "glass_": ((2, 12, 2, 12),),
-    "barred_": ((2, 12, 2, 12),),
-    # Retired, and dropping the trapdoor they duplicate: drawn as it is. A wider hole left the
-    # edges, which read the sheet's last three rows, showing glass or bars along the slab.
-    "full_glass_": ((2, 12, 2, 12),),
-    "full_barred_": ((2, 12, 2, 12),),
+    "glass_": ((3, 12, 3, 12),),
+    "barred_": ((3, 12, 3, 12),),
+    # Retired, and dropping the trapdoor they duplicate: drawn as it is.
+    "full_glass_": ((3, 12, 3, 12),),
+    "full_barred_": ((3, 12, 3, 12),),
 }
 
 

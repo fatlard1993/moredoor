@@ -41,8 +41,11 @@ TEMPLATES = os.path.join(ASSETS, "minecraft/models/block")
 
 FRAME = 2.0
 THICK = 3.0
-# The edges read only the frame's rows of the sheet. They read three, and the frame is two, so
-# every trapdoor's edge carried a line of whatever was inside it - glass, bars, the panel's shade.
+# The slab's thin edges read the sheet the way vanilla's template does: its last THICK rows,
+# pixel for pixel, at the edge's own place along the sheet. Reading the frame's two rows instead
+# stretched them over three pixels of edge, and the east and west edges read the top of the
+# sheet turned on its side.
+RIM = 16.0 - THICK
 
 
 def pieces(low, high):
@@ -81,13 +84,13 @@ def tile(state, l, r, t, b):
                 faces["north"] = face(u0, v1, u1, v0)
                 faces["south"] = face(u0, v1, u1, v0, "south")
                 if a0 == 0.0:
-                    faces["west"] = face(y0, 0.0, y1, FRAME, "west", 90)
+                    faces["west"] = face(16.0, b0, RIM, b1, "west")
                 if a1 == 16.0:
-                    faces["east"] = face(y0, FRAME, y1, 0.0, "east", 90)
+                    faces["east"] = face(RIM, b0, 16.0, b1, "east")
                 if y0 == 0.0:
-                    faces["down"] = face(a0, 0.0, a1, FRAME, "down")
+                    faces["down"] = face(a0, RIM, a1, 16.0, "down")
                 if y1 == 16.0:
-                    faces["up"] = face(a0, FRAME, a1, 0.0, "up")
+                    faces["up"] = face(a0, 16.0, a1, RIM, "up")
             else:
                 # Lying flat at the bottom or top of the block: u along x, v along z.
                 y0, y1 = (0.0, THICK) if state == "bottom" else (16.0 - THICK, 16.0)
@@ -95,13 +98,13 @@ def tile(state, l, r, t, b):
                 faces["down"] = face(u0, v0, u1, v1, "down" if y0 == 0.0 else None)
                 faces["up"] = face(u0, 16.0 - v0, u1, 16.0 - v1, "up" if y1 == 16.0 else None)
                 if b0 == 0.0:
-                    faces["north"] = face(a0, 0.0, a1, FRAME, "north")
+                    faces["north"] = face(a0, 16.0, a1, RIM, "north")
                 if b1 == 16.0:
-                    faces["south"] = face(a0, 0.0, a1, FRAME, "south")
+                    faces["south"] = face(a0, 16.0, a1, RIM, "south")
                 if a0 == 0.0:
-                    faces["west"] = face(b0, 0.0, b1, FRAME, "west")
+                    faces["west"] = face(b0, 16.0, b1, RIM, "west")
                 if a1 == 16.0:
-                    faces["east"] = face(b0, 0.0, b1, FRAME, "east")
+                    faces["east"] = face(b0, 16.0, b1, RIM, "east")
             box["faces"] = faces
             elements.append(box)
     return elements
