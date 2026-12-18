@@ -4,6 +4,11 @@
   ],
   "group": "Building",
   "versions": {
+    "1.0.25": [
+      "A door placed where one was cut loose pairs with its neighbour, rather than inheriting the old leaf's opening alone.",
+      "Glass and barred doors sit in a whole frame: full ones keep their top and bottom rails, windows are cut inside the frame, and bars are whole.",
+      "A trapdoor's edges show its frame: they read its sheet as vanilla's do, and the glass and barred windows are cut three pixels in, as deep as the slab."
+    ],
     "1.0.23": [
       "Names the mods that do the same job as conflicts, so the loader says so at startup, and the readme says why.",
       "Its commands say what they are for, on its page in the mod menu."
