@@ -6,13 +6,17 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Path;
 
 /**
  * Pictures of mega doors and trapdoors, to set one way of drawing them beside another: banks of
  * like doors two and three wide, one and two doors high, shut and open, and trapdoors laid three
- * by three, flat and stood open against a wall. With {@code -Ppictures} only.
+ * by three, flat and stood open against a wall. With {@code -Ppictures} only, into
+ * {@code build/run/clientGameTest/screenshots/} and nowhere else: the readme's pictures are Showcase's.
  */
 public final class MegaLook implements FabricClientGameTest {
 	private static final long SEED = 20261021L;
@@ -43,7 +47,7 @@ public final class MegaLook implements FabricClientGameTest {
 			bank(server, x0 + 13, y, z, 3, 2, true);
 
 			Pictures.look(server, new Vec3(x0 + 8.5, y + 0.5, z + 13), new Vec3(x0 + 8.5, y + 2, z));
-			Pictures.shoot(context, connection, "mega-doors");
+			System.out.println("[moredoor test] picture " + take(context, connection, "mega-doors").toAbsolutePath());
 
 			// Trapdoors: three by three flat on the floor, and three by three stood open on the wall.
 			int tz = z + 5;
@@ -53,8 +57,16 @@ public final class MegaLook implements FabricClientGameTest {
 			server.runCommand("fill %d %d %d %d %d %d minecraft:oak_trapdoor[facing=south,half=bottom,open=true]"
 				.formatted(x0 + 17, y, z + 1, x0 + 19, y + 2, z + 1));
 			Pictures.look(server, new Vec3(x0 + 10.5, y + 3, z + 12), new Vec3(x0 + 10.5, y + 0.5, z + 4));
-			Pictures.shoot(context, connection, "mega-trapdoors");
+			System.out.println("[moredoor test] picture " + take(context, connection, "mega-trapdoors").toAbsolutePath());
 		}
+	}
+
+	/** Settled and taken, but left in the run folder: these are for looking over a change, not for the readme. */
+	private static Path take(ClientGameTestContext context, TestServerConnection connection, String name) {
+		Pictures.settle(context, connection);
+		context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
+		context.waitTick();
+		return context.takeScreenshot(TestScreenshotOptions.of(name).withSize(Pictures.WIDTH, Pictures.HEIGHT).disableCounterPrefix());
 	}
 
 	/** A rectangle of oak doors {@code wide} across and {@code high} doors tall, all facing south. */
