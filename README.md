@@ -4,12 +4,10 @@
 
 Doors with depth, doors that lock, doors that swing together, and the same six variants for every wood in the game.
 
-## Screenshots
-
 ![Oak's six doors side by side in one wall: solid, classic, glass, barred, full glass, full barred](doors.png)
 ![A barred door up close: the frame standing proud of the recessed panels, the handle casting its own shadow](door-depth.png)
 
-## Six Doors Per Wood
+## Six doors per wood
 
 Every wood (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson, warped and poplar) offers six doors and four trapdoors. Iron and copper doors are left as they are.
 
@@ -28,11 +26,11 @@ Where a wood already owns a shape it keeps it exactly: dark oak's solid door and
 
 **A solid door keeps the light out.** A shut solid door or trapdoor stops light through the face it covers, the way a slab does through its half. Vanilla's doors, iron included, let light through, and so does every variant here with an opening in it.
 
-## Doors Are Not Flat
+## Doors are not flat
 
 Every door is drawn with depth: a frame standing proud of a recessed panel, and a handle that sticks out far enough to cast a shadow. That covers vanilla's twenty-two doors as well as the seventy-eight here, and a resource pack that retextures doors still retextures all of them.
 
-## Locked Doors
+## Locked doors
 
 Look at a door and use `/doors lock` to lock it. Nothing about it looks different; it opens for its owner and nobody else.
 
@@ -42,7 +40,7 @@ Only the owner, players they have let in, and operators can break, turn or re-ha
 
 **A door locks as a whole**: every leaf that opens with the one locked is locked with it.
 
-## A Door Is Made Of Squares
+## A door is made of squares
 
 Doors of one kind, hung on the same side and filling a rectangle, are one door whatever its size. A leaf that breaks the rectangle (one missing from a corner, one hung the other way) is a door of its own.
 
@@ -85,11 +83,11 @@ They open together too, with one sound: trapdoors of one kind, touching, at the 
 
 **Sneak and right-click a trapdoor with an empty hand** to re-hang it: which edge it hinges from (near, far, left or right, as you see it with the near edge at your feet) and whether it sits at the top or bottom of its block. The choice is for the whole hatch, closed, and reaches only the trapdoors hung the same way. **Autoconnect** on the same menu hangs every trapdoor touching this one the way this one hangs, so they open as one hatch.
 
-## Doors Connect To Fences
+## Doors connect to fences
 
 Fences connect to doors, so a fence line runs right up to a door with no post standing alone beside it. Where a fence meets a door the door gets a jamb, a post and two short rails in the door's wood, as tall as the fence: a fence one high jambs the lower half, a fence stacked two high jambs both.
 
-## Large Gates
+## Large gates
 
 Fence gates side by side, or stacked, are one gate: use any of it and the whole gate opens, away from you the way a single gate does. Shut, a row is drawn as one wide gate and a stack as one tall gate.
 
@@ -109,13 +107,13 @@ Each acts on the door you are looking at, within 6 blocks.
 | `/doors lock` | anyone | locks the door you are looking at |
 | `/doors unlock` | owner, operators | removes the lock |
 
-With Pandorical's action menus, a "Door" menu offers Who has it, Lock, Unlock, Share and Unshare as buttons, in the same words as the chest's and the ship's locks.
+Press **J** (Pandorical's "Open action menus" key) and its **Door** menu offers Who has it, Lock, Unlock, Share and Unshare as buttons, in the same words as the locks in [Chest Utils](https://github.com/fatlard1993/chest-utils) and [Big Boats](https://github.com/fatlard1993/big-boats).
 
 ## For server owners
 
 ### Pandorical
 
-Moredoor goes on the server only, and **Pandorical is required there and on every player's client**: the door and trapdoor variants are new blocks, and a client without Pandorical has no entry for them. Pandorical also draws the depth, the joined doors, hatches and gates, and the jambs, and opens the sneak right-click menus for doors, trapdoors and gates. Pandorical clients see the jamb where a fence meets a door; vanilla clients see a small gap.
+Moredoor goes on the server only, with [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the door and trapdoor variants are new blocks, and a client without Pandorical has no entry for them. Pandorical also draws the depth, the joined doors, hatches and gates, and the jambs, and opens the sneak right-click menus for doors, trapdoors and gates. Pandorical clients see the jamb where a fence meets a door; vanilla clients see a small gap.
 
 ### Operator commands
 
