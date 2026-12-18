@@ -41,11 +41,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "src/main/resources/assets")
 MOD_ID = "moredoor-justfatlard"
 TEMPLATES = os.path.join(ASSETS, "minecraft/models/block")
-# The full doors' templates: no rails anywhere, the middle one included, since their sheets paint
-# none. Bars run the sheet's whole height through every leaf. Glass paints the pane's own border
-# on its outer rows, so where one leaf meets the next those rows are left out, as a rail's are.
+# The full doors' templates, glass and barred alike: the outer rail on the bank's edge row and no
+# middle rail, since their sheets paint none.
 FULL_TEMPLATES = os.path.join(ASSETS, MOD_ID, "models/block")
-FULL_PREFIXES = {"barred": "template_full_", "glass": "template_full_glass_"}
+FULL_PREFIX = "template_full_"
 
 # The leaf's columns across its width, low z to high: a stile, the middle, a stile. Each reads the
 # same columns of the sheet; the middle is what Pandorical stretches across a leaf without stiles.
@@ -78,37 +77,33 @@ def rows(half, edge):
     return (FRAME, 16.0) if half == "top" else (0.0, 16.0 - FRAME)
 
 
-def body(half, flip, edge, full=None):
-    """A leaf with both stiles: a recessed panel, the stiles, the middle rail's share and, on the
-    edge row, the outer rail."""
+def body(half, flip, edge, full=False):
+    """A leaf with both stiles: a recessed panel, the stiles, the middle rail's share unless the
+    door is full, and, on the edge row, the outer rail."""
     # The leaf is drawn from the sheet without its painted handle: a large door has one handle,
     # the knob below, and every leaf's sheet would otherwise show one. Only the knob reads the
     # original, which is where the handle's own pixels are.
     texture = "#bottom_plain" if half == "bottom" else "#top_plain"
-    v1, v2 = (0.0, 16.0) if full == "barred" else rows(half, edge)
+    v1, v2 = rows(half, edge)
     elements = []
 
-    # The panel, recessed, a column at a time so the middle stretches on its own. A full door has
-    # no rail over the panel's end on the rectangle's outer edge, so there the middle is closed.
-    outer = ("up",) if half == "top" else ("down",)
+    # The panel, recessed, a column at a time so the middle stretches on its own.
     for z1, z2 in COLUMNS:
-        keep = outer if full and edge and (z1, z2) == COLUMNS[1] else ()
         elements.append(broad(box(texture, PANEL_INSET, THICK - PANEL_INSET, 0.0, 16.0, z1, z2,
-                                  z1, z2, v1, v2, flip), keep=keep))
+                                  z1, z2, v1, v2, flip)))
 
     # The stiles.
     for z1, z2 in (COLUMNS[0], COLUMNS[2]):
         elements.append(box(texture, 0.0, THICK, 0.0, 16.0, z1, z2, z1, z2, v1, v2, flip))
 
     # Rails run between the stiles, reading their own rows of the sheet: the middle rail's share
-    # always, the outer rail on the edge row.
-    if not full:
-        rails = [(0.0, FRAME)] if half == "top" else [(16.0 - FRAME, 16.0)]
-        if edge:
-            rails.append((16.0 - FRAME, 16.0) if half == "top" else (0.0, FRAME))
-        z1, z2 = COLUMNS[1]
-        for y1, y2 in rails:
-            elements.append(box(texture, 0.0, THICK, y1, y2, z1, z2, z1, z2, 16 - y2, 16 - y1, flip))
+    # unless the door is full, the outer rail on the edge row.
+    rails = [] if full else [(0.0, FRAME)] if half == "top" else [(16.0 - FRAME, 16.0)]
+    if edge:
+        rails.append((16.0 - FRAME, 16.0) if half == "top" else (0.0, FRAME))
+    z1, z2 = COLUMNS[1]
+    for y1, y2 in rails:
+        elements.append(box(texture, 0.0, THICK, y1, y2, z1, z2, z1, z2, 16 - y2, 16 - y1, flip))
     return seamless(elements, half)
 
 
@@ -128,7 +123,7 @@ def handle(flip):
     ], "bottom")
 
 
-def pieces(full=None):
+def pieces(full=False):
     """Every piece, by name."""
     for half in ("bottom", "top"):
         for hand, flip in (("left", False), ("right", True)):
@@ -158,16 +153,15 @@ def main():
     prune()
     templates = 0
     names = []
-    families = [(TEMPLATES, "", None)] + [(FULL_TEMPLATES, prefix, kind) for kind, prefix in FULL_PREFIXES.items()]
-    for folder, prefix, kind in families:
-        for name, elements in pieces(kind):
+    for folder, prefix, full in ((TEMPLATES, "", False), (FULL_TEMPLATES, FULL_PREFIX, True)):
+        for name, elements in pieces(full):
             texture = "#top_plain" if name.startswith("door_mega_top_") else "#bottom_plain"
             write(os.path.join(folder, prefix + name + ".json"), {
                 "ambientocclusion": False,
                 "textures": {"particle": texture},
                 "elements": elements})
             templates += 1
-            if kind is None:
+            if not full:
                 names.append(name)
 
     # Every door's own copies: one line each, naming its sheets.
@@ -192,8 +186,7 @@ def main():
 
     copies = 0
     for namespace, door, textures in doors:
-        kind = full_kind(door)
-        template = "%s:block/%s" % (MOD_ID, FULL_PREFIXES[kind]) if kind else "minecraft:block/"
+        template = "%s:block/%s" % (MOD_ID, FULL_PREFIX) if full_kind(door) else "minecraft:block/"
         for name in names:
             plain = "%s:block/plain/%s/%s" % (MOD_ID, namespace, door)
             write(os.path.join(ASSETS, namespace, "models/block", door + name[len("door"):] + ".json"),

@@ -220,13 +220,15 @@ VARIANTS = ("", "classic_", "glass_", "barred_", "full_glass_", "full_barred_")
 # Vanilla's window is four small panes with a wooden cross between them. That cross is right for a
 # door with holes in it and wrong for a glazed one: nobody puts four postage stamps of glass in a
 # door and leaves the timber standing between them. So the cross comes out and the four become one.
-WINDOW = ((2, 12, 2, 11), None)
+# Three pixels in on every side, which is the frame the model raises: a hole two in on the left and
+# top put a line of glass or bars on top of the frame there.
+WINDOW = ((3, 12, 3, 12), None)
 
-# The full variants run the whole height, rails and all. A rail at the top of one leaf and another
-# at the bottom of the next put a five pixel band of timber across the middle of any door built
-# from more than one square - which is most of what these two get used for, and the opposite of
-# what "barred the whole way down" promises. The stiles either side still frame it.
-FULL = ((3, 12, 0, 15), (3, 12, 0, 15))
+# The full variants run the whole height between the door's own top and bottom rails: no rail
+# where the halves meet, three pixels of frame all round, as wide as the stiles. Where leaves of a
+# mega door stack, the models leave each leaf's inner rail rows out, so there is no band of timber
+# across the middle of a tall door either.
+FULL = ((3, 12, 3, 15), (3, 12, 0, 12))
 
 # Clear air between the top of an opening and the first cross-brace in it.
 BRACE_GAP = 2
@@ -242,8 +244,10 @@ OPENINGS = {
 TRAP_OPENINGS = {
     "glass_": ((2, 12, 2, 12),),
     "barred_": ((2, 12, 2, 12),),
-    "full_glass_": ((1, 13, 1, 13),),
-    "full_barred_": ((1, 13, 1, 13),),
+    # Retired, and dropping the trapdoor they duplicate: drawn as it is. A wider hole left the
+    # edges, which read the sheet's last three rows, showing glass or bars along the slab.
+    "full_glass_": ((2, 12, 2, 12),),
+    "full_barred_": ((2, 12, 2, 12),),
 }
 
 
@@ -368,7 +372,7 @@ def cut_opening(face, rect):
     return face
 
 
-def glaze(face, rect, glass, above=0, total=None):
+def glaze(face, rect, glass, above=0, total=None, rails=False):
     """Fit a pane to the opening.
 
     Vanilla's glass is a border round an empty middle, so cropping it to a hole lands entirely
@@ -379,6 +383,10 @@ def glaze(face, rect, glass, above=0, total=None):
     scaled as though they were one tall opening - {@code above} says how much of it is already
     above this half. Glazing each half on its own puts a pane edge across the middle of the door
     and the illusion of one sheet is gone.
+
+    {@code rails}: the pane runs from rail to rail, and takes no top or bottom edge of its own.
+    The rails frame it, and a tall door stacked from several leaves shows each leaf's sheet
+    without its rails, where a pane edge would draw a line across the glass at every join.
     """
     left, right, top, bottom = rect
     width, height = right - left + 1, bottom - top + 1
@@ -388,7 +396,10 @@ def glaze(face, rect, glass, above=0, total=None):
     for y in range(top, bottom + 1):
         for x in range(left, right + 1):
             sx = (x - left) * (source_w - 1) // max(1, width - 1)
-            sy = (above + y - top) * (source_h - 1) // max(1, total - 1)
+            if rails:
+                sy = 1 + (above + y - top) * (source_h - 3) // max(1, total - 1)
+            else:
+                sy = (above + y - top) * (source_h - 1) // max(1, total - 1)
             face[y][x] = glass[sy][sx]
     return face
 
@@ -464,6 +475,25 @@ def bar_up(face, rect, bars, drop=0):
     for y in range(top, bottom + 1):
         for x in range(left, right + 1):
             face[y][x] = bars[(y + drop) % source_h][(x + offset) % source_w]
+
+    # A brace is kept only where it spans from one upright to the next inside the opening. The
+    # source braces join neighbouring bars and stub out past its edges to meet the next block's,
+    # so a crop cuts some of them off mid-air: a short strip of iron hanging off a bar.
+    upright = [bool(bars[0][(x + offset) % source_w][3]) for x in range(left, right + 1)]
+    for y in range(top, bottom + 1):
+        x = left
+        while x <= right:
+            if upright[x - left] or not face[y][x][3]:
+                x += 1
+                continue
+            end = x
+            while end + 1 <= right and face[y][end + 1][3] and not upright[end + 1 - left]:
+                end += 1
+            spans = x > left and upright[x - 1 - left] and end < right and upright[end + 1 - left]
+            if not spans:
+                for gap in range(x, end + 1):
+                    face[y][gap] = CLEAR
+            x = end + 1
     return face
 
 
@@ -501,7 +531,7 @@ def faces_for(material, variant, shapes, glass, bars):
             continue
         cut_opening(face, rect)
         if "glass" in variant:
-            glaze(face, rect, glass, above, total)
+            glaze(face, rect, glass, above, total, rails=variant.startswith("full_") and len(openings) > 1)
         else:
             bar_up(face, rect, bars, drop)
         above += rect[3] - rect[2] + 1
