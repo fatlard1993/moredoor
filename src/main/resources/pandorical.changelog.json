@@ -4,6 +4,9 @@
   ],
   "group": "Building",
   "versions": {
+    "1.0.27": [
+      "Cutting a full glass or full barred trapdoor back to the plain one is in the stonecutter's lookups once you hold one."
+    ],
     "1.0.26": [
       "The readme shows the mod at work in pictures that each earn their place, cropped to their subject and no heavier than a readme needs."
     ],
