@@ -5,7 +5,7 @@ For what the mod is and how it plays, see [README.md](README.md).
 ## Installation
 
 Install server-side alongside its declared dependencies (see `fabric.mod.json`), which include
-Pandorical. Connecting clients need nothing, and Pandorical to see the models and
+Pandorical. Players need Pandorical on their own game to join, see the models and
 use the menus. Version targets live in `gradle.properties` (Minecraft, loader, Fabric API) and
 `fabric.mod.json` (Java).
 

@@ -26,7 +26,7 @@ Doors with depth, doors that lock, doors that swing together, and the same six v
 
 ### Pandorical
 
-Moredoor goes on the server only, with [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the door and trapdoor variants are new blocks, and a client without Pandorical has no entry for them. Pandorical also draws the depth, the joined doors, hatches and gates, and the jambs, and opens the sneak right-click menus for doors, trapdoors and gates. Pandorical clients see the jamb where a fence meets a door; vanilla clients see a small gap.
+Moredoor goes on the server only, with [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the door and trapdoor variants are new blocks, and a server running Pandorical turns away a Java game without it. Pandorical also draws the depth, the joined doors, hatches and gates, and the jambs, and opens the sneak right-click menus for doors, trapdoors and gates. It draws the jamb where a fence meets a door too.
 
 ### Operator commands
 
