@@ -4,6 +4,11 @@
   ],
   "group": "Building",
   "versions": {
+    "1.0.30": [
+      "A locked door ignores levers, buttons, pressure plates and villagers until its owner leaves it open to everyone. An iron door still answers redstone, since no hand opens one.",
+      "Only a door's owner can change its lock, on every leaf of it, by a command or from the door's menu.",
+      "A wide locked door that slides keeps the lock on every leaf."
+    ],
     "1.0.29": [
       "A door on a Big Boats ship can keep its lock and the way it slides when she sails, from Big Boats 1.8.5 on."
     ],
