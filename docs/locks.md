@@ -21,3 +21,5 @@ Each acts on the door you are looking at, within 6 blocks.
 | `/doors unlock` | owner, operators | removes the lock |
 
 Press **J** (Pandorical's "Open action menus" key) and its **Door** menu offers Who has it, Lock, Unlock, Share and Unshare as buttons, in the same words as the locks in [Chest Utils](https://github.com/fatlard1993/chest-utils) and [Big Boats](https://github.com/fatlard1993/big-boats).
+
+A locked door aboard a [Big Boats](https://github.com/fatlard1993/big-boats) ship stays locked, at sea and wherever she docks, from Big Boats 1.8.5 on.

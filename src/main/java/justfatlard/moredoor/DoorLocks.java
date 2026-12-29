@@ -215,6 +215,17 @@ public final class DoorLocks extends SavedData {
 		if (this.locks.remove(pos.asLong()) != null) this.setDirty();
 	}
 
+	Lock take(BlockPos pos) {
+		Lock lock = this.locks.remove(pos.asLong());
+		if (lock != null) this.setDirty();
+		return lock;
+	}
+
+	void put(BlockPos pos, Lock lock) {
+		this.locks.put(pos.asLong(), lock);
+		this.setDirty();
+	}
+
 	private static DoorLocks fromEntries(List<Entry> entries) {
 		DoorLocks locks = new DoorLocks();
 		for (Entry entry : entries) locks.locks.put(entry.pos(), entry.lock());

@@ -219,7 +219,7 @@ public final class DoorInteraction {
 		return held.is(metal ? ItemTags.PICKAXES : ItemTags.AXES);
 	}
 
-	private static void refuse(ServerLevel level, ServerPlayer player, DoorLocks locks,
+	static void refuse(ServerLevel level, ServerPlayer player, DoorLocks locks,
 			BlockPos pos, BlockState state) {
 		String owner = locks.lockedBy(level, pos, state);
 

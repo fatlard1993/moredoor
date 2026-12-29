@@ -181,6 +181,22 @@ public final class DoorSwings extends SavedData {
 		this.setDirty();
 	}
 
+	/** Where this foot stands with its door shut: itself, unless the door is open and has carried it off. */
+	BlockPos homeOf(BlockPos foot) {
+		OpenDoor door = openAt(foot);
+		if (door == null) return foot;
+		DoorGroup group = DoorGroup.of(door);
+		int leaf = group.openFeet().indexOf(foot);
+		return leaf < 0 ? foot : group.feet().get(leaf);
+	}
+
+	/** This one square is no longer standing here, whatever became of the rest of its door. */
+	void leave(ServerLevel level, BlockPos pos) {
+		if (this.squares.remove(pos.asLong()) != null) this.setDirty();
+		marks().unmark(level, pos, DETACHED_MARK);
+		marks().unmark(level, pos, SLIDING_MARK);
+	}
+
 	public void clearOpen(OpenDoor door) {
 		if (this.squares.values().removeIf(door::equals)) this.setDirty();
 	}
