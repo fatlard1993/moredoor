@@ -133,6 +133,7 @@ public final class DoorSwing {
 			boolean signal = false;
 			for (BlockPos square : group.squares(false)) signal |= level.hasNeighborSignal(square);
 			if (signal) continue;
+			if (DoorLocks.handsOnly(level, standing.get(0), level.getBlockState(standing.get(0)))) continue;
 			for (BlockPos square : standing) {
 				BlockState state = level.getBlockState(square);
 				if (state.hasProperty(DoorBlock.POWERED)) {

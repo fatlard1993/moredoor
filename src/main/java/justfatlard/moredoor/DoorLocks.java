@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -132,6 +133,20 @@ public final class DoorLocks extends SavedData {
 			if (lock != null && !lock.permits(player.getUUID(), use)) return lock;
 		}
 		return null;
+	}
+
+	/**
+	 * Whether this door answers only to hands the lock lets through: locked, and not left open to
+	 * everyone. A door no hand can open is not one, or a lock on it would shut it for good.
+	 */
+	public static boolean handsOnly(ServerLevel level, BlockPos pos, BlockState state) {
+		DoorLocks locks = get(level);
+		if (locks.locks.isEmpty() || !(state.getBlock() instanceof DoorBlock door) || !door.type().canOpenByHand()) return false;
+		for (BlockPos leaf : DoorBank.leavesOf(level, pos, state)) {
+			Lock lock = locks.lockAt(leaf);
+			if (lock != null && !lock.isPublic()) return true;
+		}
+		return false;
 	}
 
 	/** Whether any of these squares carries a lock that keeps this player out. */

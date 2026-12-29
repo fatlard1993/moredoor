@@ -3,6 +3,7 @@ package justfatlard.moredoor.mixin;
 import justfatlard.moredoor.DoorBank;
 import justfatlard.moredoor.DoorGroup;
 import justfatlard.moredoor.DoorInteraction;
+import justfatlard.moredoor.DoorLocks;
 import justfatlard.moredoor.DoorSwing;
 import justfatlard.moredoor.DoorSwings;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -30,7 +32,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>Vanilla decides per block what is decided per door here. How a leaf hangs comes from the
  * leaves it is placed against, so a door grows the way it was started rather than vanilla's rule
  * of hanging every second leaf the other way. And opening goes through the whole door, moving its
- * squares where they go, whoever asked: a villager, a zombie, a lever, all reach a door here.
+ * squares where they go, whoever asked: a villager, a zombie, a lever, all reach a door here, and
+ * a locked one answers none of them.
  */
 @Mixin(DoorBlock.class)
 public abstract class DoorSwingMixin {
@@ -40,6 +43,10 @@ public abstract class DoorSwingMixin {
 			CallbackInfo ci) {
 		if (!(level instanceof ServerLevel serverLevel)) return;
 		if (DoorSwing.isMoving(serverLevel, pos)) {
+			ci.cancel();
+			return;
+		}
+		if (!(by instanceof Player) && DoorLocks.handsOnly(serverLevel, pos, state)) {
 			ci.cancel();
 			return;
 		}
@@ -54,6 +61,10 @@ public abstract class DoorSwingMixin {
 			Orientation orientation, boolean movedByPiston, CallbackInfo ci) {
 		if (!(level instanceof ServerLevel serverLevel)) return;
 		if (DoorSwing.isMoving(serverLevel, pos)) {
+			ci.cancel();
+			return;
+		}
+		if (DoorLocks.handsOnly(serverLevel, pos, state)) {
 			ci.cancel();
 			return;
 		}
@@ -111,6 +122,7 @@ public abstract class DoorSwingMixin {
 		// its replacement opening alone beside the leaf it was placed to pair with.
 		swings.forgetSetting(serverLevel, foot);
 		swings.setDetached(serverLevel, foot, false);
+		DoorLocks.get(serverLevel).forget(foot);
 		BlockPos nearFoot = neighbourFoot(level, foot, state);
 		if (nearFoot == null) return;
 		swings.setSetting(serverLevel, foot, swings.settingOf(nearFoot, level.getBlockState(nearFoot)));
