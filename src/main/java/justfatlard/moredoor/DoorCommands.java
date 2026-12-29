@@ -5,7 +5,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -135,10 +134,11 @@ public final class DoorCommands {
 			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_locked"));
 			return 0;
 		}
-		// The owner's list is the owner's to change, and an op's is anybody's.
-		if (!lock.owner().equals(player.getUUID()) && !source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_yours",
-				lock.ownerName()));
+		// The owner's list is the owner's to change, and an op's is anybody's. Every leaf is asked,
+		// since what is done to one is done to the whole door.
+		DoorLocks.Lock theirs = locks.refusing(player, level, door, state, DoorLocks.Use.LOCK);
+		if (theirs != null) {
+			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_yours", theirs.ownerName()));
 			return 0;
 		}
 
@@ -174,6 +174,11 @@ public final class DoorCommands {
 				: Component.translatable("moredoor-justfatlard.command.not_yours", lock.ownerName()));
 			return 0;
 		}
+		DoorLocks.Lock theirs = locks.refusing(player, level, door, state, DoorLocks.Use.LOCK);
+		if (theirs != null) {
+			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_yours", theirs.ownerName()));
+			return 0;
+		}
 
 		locks.lock(player, level, door, state);
 		source.sendSuccess(() -> Component.translatable("moredoor-justfatlard.locked"), false);
@@ -199,9 +204,9 @@ public final class DoorCommands {
 			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_locked"));
 			return 0;
 		}
-		if (!lock.owner().equals(player.getUUID()) && !source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_yours",
-				lock.ownerName()));
+		DoorLocks.Lock theirs = locks.refusing(player, level, door, state, DoorLocks.Use.LOCK);
+		if (theirs != null) {
+			source.sendFailure(Component.translatable("moredoor-justfatlard.command.not_yours", theirs.ownerName()));
 			return 0;
 		}
 

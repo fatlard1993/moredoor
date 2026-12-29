@@ -15,7 +15,8 @@
 			"justfatlard.moredoor.gametest.StandInsSoundAlike",
 			"justfatlard.moredoor.gametest.PairOpensTogether",
 			"justfatlard.moredoor.gametest.DoorsCarried",
-			"justfatlard.moredoor.gametest.MarksShowAtOnce"
+			"justfatlard.moredoor.gametest.MarksShowAtOnce",
+			"justfatlard.moredoor.gametest.LocksStay"
 		]
 	},
 	"depends": {

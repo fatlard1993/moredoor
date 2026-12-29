@@ -119,14 +119,19 @@ public final class DoorLocks extends SavedData {
 
 	/** Whether this door is shut against this player doing this with it. Gamemaster is where somebody else's lock stops mattering. */
 	public boolean refuses(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, Use use) {
+		return refusing(player, level, pos, state, use) != null;
+	}
+
+	/** The lock, on any leaf of this door, that keeps this player from doing this with it, or null. */
+	public Lock refusing(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, Use use) {
 		if (player.permissions().hasPermission(
-			net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return false;
+			net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return null;
 
 		for (BlockPos leaf : DoorBank.leavesOf(level, pos, state)) {
 			Lock lock = lockAt(leaf);
-			if (lock != null && !lock.permits(player.getUUID(), use)) return true;
+			if (lock != null && !lock.permits(player.getUUID(), use)) return lock;
 		}
-		return false;
+		return null;
 	}
 
 	/** Whether any of these squares carries a lock that keeps this player out. */
