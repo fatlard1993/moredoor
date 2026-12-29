@@ -314,14 +314,24 @@ public final class DoorSwing {
 				}
 			}
 
-			// Lifted out whole, then set down, so no square lands on another's old spot.
+			// Lifted out whole, then set down, so no square lands on another's old spot: the blocks,
+			// and the lock and marks each foot takes with it, on every row; the lock rides the bottom one.
+			DoorLocks locks = DoorLocks.get(level);
+			DoorSwings swings = DoorSwings.get(level);
+			int tall = group.blocksTall();
 			BlockState[] lifted = new BlockState[from.length];
+			DoorLocks.Lock[] lock = new DoorLocks.Lock[from.length];
+			List<List<String>> marks = new ArrayList<>(from.length);
 			for (int i = 0; i < from.length; i++) {
 				lifted[i] = level.getBlockState(from[i]);
-				if (!from[i].equals(to[i])) level.setBlock(from[i], level.getFluidState(from[i]).createLegacyBlock(), MOVE);
+				marks.add(List.of());
+				if (from[i].equals(to[i])) continue;
+				if (lifted[i].getBlock() instanceof DoorBlock && i % tall % 2 == 0) {
+					if (i % tall == 0) lock[i] = locks.take(from[i]);
+					marks.set(i, swings.takeMarks(level, from[i]));
+				}
+				level.setBlock(from[i], level.getFluidState(from[i]).createLegacyBlock(), MOVE);
 			}
-			DoorLocks locks = DoorLocks.get(level);
-			int tall = group.blocksTall();
 			for (int i = 0; i < to.length; i++) {
 				if (!(lifted[i].getBlock() instanceof DoorBlock)) continue;
 				int c = i / tall, b = i % tall;
@@ -329,11 +339,8 @@ public final class DoorSwing {
 				// A square that stays put and only turns is told to its neighbours, as vanilla tells
 				// a door that opened; one that travelled is not, until it has arrived.
 				level.setBlock(to[i], state, from[i].equals(to[i]) ? Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS : MOVE);
-				// Every foot takes its marks with it, on every row; the lock rides the bottom one.
-				if (b % 2 == 0 && !from[i].equals(to[i])) {
-					if (b == 0) locks.move(from[i], to[i]);
-					DoorSwings.get(level).moveMarks(level, from[i], to[i]);
-				}
+				if (lock[i] != null) locks.put(to[i], lock[i]);
+				swings.putMarks(level, to[i], marks.get(i));
 			}
 			at = next;
 			remember();

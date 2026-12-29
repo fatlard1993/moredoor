@@ -118,12 +118,18 @@ public final class DoorSwings extends SavedData {
 	}
 
 	/** A square that travelled takes its marks with it, so the client draws it wherever it stands. */
-	public void moveMarks(ServerLevel level, BlockPos from, BlockPos to) {
+	java.util.List<String> takeMarks(ServerLevel level, BlockPos from) {
+		java.util.List<String> taken = new java.util.ArrayList<>(2);
 		for (String mark : new String[] {DETACHED_MARK, SLIDING_MARK}) {
 			if (!marks().isMarked(level, from, mark)) continue;
 			marks().unmark(level, from, mark);
-			marks().mark(level, to, mark);
+			taken.add(mark);
 		}
+		return taken;
+	}
+
+	void putMarks(ServerLevel level, BlockPos to, java.util.List<String> taken) {
+		for (String mark : taken) marks().mark(level, to, mark);
 	}
 
 	private static justfatlard.pandorical.api.BlockMarkApi marks() {
