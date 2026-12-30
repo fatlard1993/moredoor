@@ -49,6 +49,10 @@ public final class LocksStay implements FabricClientGameTest {
 					check(owns(locks, a, owner) && locks.lockAt(a).allowed().isEmpty() && locks.lockAt(b) == null, "after somebody else said " + said + " at the leaf beside it: "
 						+ locks.lockAt(a) + " and " + locks.lockAt(b));
 				}
+				for (String said : new String[] {"doors lock", "doors unlock", "doors allow SomebodyElse"}) {
+					command(server, other, a, said);
+					check(owns(locks, a, owner) && locks.lockAt(a).allowed().isEmpty(), "after somebody else said " + said + " at the locked leaf: " + locks.lockAt(a));
+				}
 				command(server, owner, b, "doors lock");
 				check(owns(locks, a, owner) && owns(locks, b, owner), "its owner could not lock the new leaf too: " + locks.lockAt(b));
 				command(server, owner, a, "doors unlock");
