@@ -7,7 +7,18 @@
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-client-gametest": ["justfatlard.moredoor.gametest.SmokeTest", "justfatlard.moredoor.gametest.Showcase", "justfatlard.moredoor.gametest.MegaLook", "justfatlard.moredoor.gametest.CreativeTabPlacing", "justfatlard.moredoor.gametest.StandInsSoundAlike", "justfatlard.moredoor.gametest.PairOpensTogether", "justfatlard.moredoor.gametest.DoorsCarried", "justfatlard.moredoor.gametest.MarksShowAtOnce", "justfatlard.moredoor.gametest.LocksStay", "justfatlard.moredoor.gametest.LocksHeedHands"]
+		"fabric-client-gametest": [
+			"justfatlard.moredoor.gametest.SmokeTest",
+			"justfatlard.moredoor.gametest.Showcase",
+			"justfatlard.moredoor.gametest.MegaLook",
+			"justfatlard.moredoor.gametest.CreativeTabPlacing",
+			"justfatlard.moredoor.gametest.StandInsSoundAlike",
+			"justfatlard.moredoor.gametest.PairOpensTogether",
+			"justfatlard.moredoor.gametest.DoorsCarried",
+			"justfatlard.moredoor.gametest.MarksShowAtOnce",
+			"justfatlard.moredoor.gametest.LocksStay",
+			"justfatlard.moredoor.gametest.LocksHeedHands"
+		]
 	},
 	"depends": {
 		"moredoor-justfatlard": "*",
