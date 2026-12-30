@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -97,6 +98,9 @@ public final class LocksStay implements FabricClientGameTest {
 	/** Said by this player, standing in front of the door and looking at it. */
 	private static void command(net.minecraft.server.MinecraftServer server, ServerPlayer player, BlockPos door, String said) {
 		player.snapTo(door.getX() + 0.5, door.getY(), door.getZ() - 1.5, 0, 0);
+		player.setYHeadRot(0); // a stand-in's head starts turned any way at all, and it looks where its head does
+		HitResult seen = player.pick(5, 1, false);
+		check(seen instanceof BlockHitResult hit && (hit.getBlockPos().equals(door) || hit.getBlockPos().equals(door.above())), "the player is not looking at the door: the scene is wrong");
 		server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), said);
 	}
 
