@@ -23,6 +23,20 @@ final class Loaded {
 				maxZ = Math.max(maxZ, square.getZ());
 			}
 		}
-		return minX > maxX || level.hasChunksAt(minX - 2, minZ - 2, maxX + 2, maxZ + 2);
+		return minX > maxX || here(level, minX - 2, minZ - 2, maxX + 2, maxZ + 2);
+	}
+
+	static boolean here(ServerLevel level, BlockPos pos) {
+		return here(level, pos.getX(), pos.getZ(), pos.getX(), pos.getZ());
+	}
+
+	/** The game's own checks also say yes to land still being made, and reading that stops the server until it is. */
+	private static boolean here(ServerLevel level, int minX, int minZ, int maxX, int maxZ) {
+		for (int x = minX >> 4; x <= maxX >> 4; x++) {
+			for (int z = minZ >> 4; z <= maxZ >> 4; z++) {
+				if (level.getChunkSource().getChunkNow(x, z) == null) return false;
+			}
+		}
+		return true;
 	}
 }

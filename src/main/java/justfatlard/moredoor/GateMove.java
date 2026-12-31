@@ -154,7 +154,7 @@ public final class GateMove {
 	private static void watchSignals(ServerLevel level) {
 		GateSwings swings = GateSwings.get(level);
 		for (GateSwings.OpenGate open : swings.openGates()) {
-			if (!level.hasChunkAt(BlockPos.of(open.origin()))) continue;
+			if (!Loaded.here(level, BlockPos.of(open.origin()))) continue;
 			GateGroup group = GateGroup.of(open);
 			List<BlockPos> standing = group.squares(true);
 			if (!Loaded.around(level, standing, group.squares(false))) continue;

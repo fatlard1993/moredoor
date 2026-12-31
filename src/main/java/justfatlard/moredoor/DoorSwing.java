@@ -119,7 +119,7 @@ public final class DoorSwing {
 		DoorSwings swings = DoorSwings.get(level);
 		for (DoorSwings.OpenDoor record : swings.openDoors()) {
 			if (!record.swing().isSlide()) continue;
-			if (!level.hasChunkAt(BlockPos.of(record.origin()))) continue;
+			if (!Loaded.here(level, BlockPos.of(record.origin()))) continue;
 			DoorGroup group = DoorGroup.of(record);
 			List<BlockPos> standing = group.squares(true);
 			if (isMoving(level, standing.get(0))) continue;
