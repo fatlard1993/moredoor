@@ -4,6 +4,9 @@
   ],
   "group": "Building",
   "versions": {
+    "1.0.31": [
+      "An open door or gate at the edge of loaded land no longer holds up the server."
+    ],
     "1.0.30": [
       "A locked door ignores levers, buttons, pressure plates and villagers until its owner leaves it open to everyone. An iron door still answers redstone, since no hand opens one.",
       "Only a door's owner can change its lock, on every leaf of it, by a command or from the door's menu.",
