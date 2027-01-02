@@ -15,6 +15,12 @@
 			"justfatlard.moredoor.gametest.PairOpensTogether",
 			"justfatlard.moredoor.gametest.DoorsWaitForNoLand",
 			"justfatlard.moredoor.gametest.DoorsCarried",
+			"justfatlard.moredoor.gametest.HatchesMoveAsOne",
+			"justfatlard.moredoor.gametest.HatchesSlide",
+			"justfatlard.moredoor.gametest.HatchesHeedSignals",
+			"justfatlard.moredoor.gametest.HatchesSpareFolk",
+			"justfatlard.moredoor.gametest.HatchesOutliveStops",
+			"justfatlard.moredoor.gametest.HatchLook",
 			"justfatlard.moredoor.gametest.MarksShowAtOnce",
 			"justfatlard.moredoor.gametest.LocksStay",
 			"justfatlard.moredoor.gametest.LocksHeedHands"

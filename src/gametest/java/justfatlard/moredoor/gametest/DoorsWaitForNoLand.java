@@ -3,12 +3,16 @@ package justfatlard.moredoor.gametest;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Optional;
 import justfatlard.moredoor.DoorGroup;
 import justfatlard.moredoor.DoorSwings;
 import justfatlard.moredoor.GateGroup;
 import justfatlard.moredoor.GateSwing;
 import justfatlard.moredoor.GateSwings;
 import justfatlard.moredoor.Swing;
+import justfatlard.moredoor.TrapBank;
+import justfatlard.moredoor.TrapHatch;
+import justfatlard.moredoor.TrapSwings;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -21,11 +25,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 
-/** An open door or gate whose land is still on its way, or the land beside it, is no reason for the server to stop and make it. */
+/** An open door, gate or hatch whose land is still on its way, or the land beside it, is no reason for the server to stop and make it. */
 public final class DoorsWaitForNoLand implements FabricClientGameTest {
 	private static int places;
 
@@ -41,10 +47,13 @@ public final class DoorsWaitForNoLand implements FabricClientGameTest {
 				door(level, true);
 				gate(level, false);
 				gate(level, true);
+				hatch(level, false);
+				hatch(level, true);
+				hatchUsed(level);
 			});
 			context.waitTicks(10);
 		}
-		if (places != 4) throw new AssertionError("only " + places + " of 4 were tried");
+		if (places != 7) throw new AssertionError("only " + places + " of 7 were tried");
 		System.out.println("[moredoor test] PASSED DoorsWaitForNoLand");
 	}
 
@@ -84,6 +93,37 @@ public final class DoorsWaitForNoLand implements FabricClientGameTest {
 			check(level, unmade, edge ? "a gate beside land on its way" : "a gate");
 		} finally {
 			squares(swings).remove(at.asLong());
+		}
+	}
+
+	private static void hatch(ServerLevel level, boolean edge) {
+		BlockPos unmade = asked(level, edge);
+		BlockPos at = edge ? unmade.west() : unmade;
+		TrapSwings swings = TrapSwings.get(level);
+		TrapSwings.Standing open = new TrapSwings.Standing(
+			new TrapHatch(Optional.of(Direction.NORTH), false, Direction.SOUTH, Half.BOTTOM, false, at, 1, 1), at.asLong(), 0);
+		swings.stand(open, 1);
+		try {
+			if (edge) put(level, at.north(), Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.POWERED, true));
+			ready(level, unmade);
+			watch("justfatlard.moredoor.TrapMove", level);
+			check(level, unmade, edge ? "a hatch beside land on its way" : "a hatch");
+		} finally {
+			swings.stand(open, 0);
+		}
+	}
+
+	/** Two trapdoors at the edge of the land, turned: whether there is more of their hatch past it nobody can say yet. */
+	private static void hatchUsed(ServerLevel level) {
+		BlockPos unmade = asked(level, true);
+		BlockState trapdoor = Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, Direction.WEST);
+		put(level, unmade.west(), trapdoor);
+		put(level, unmade.west(2), trapdoor);
+		ready(level, unmade);
+		TrapBank.toggled(level, unmade.west(2), trapdoor, null);
+		check(level, unmade, "a hatch used beside land on its way");
+		for (BlockPos each : new BlockPos[] {unmade.west(), unmade.west(2)}) {
+			if (!level.getBlockState(each).equals(trapdoor)) throw new AssertionError("a hatch moved beside land nobody can see: " + level.getBlockState(each));
 		}
 	}
 
