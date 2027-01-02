@@ -158,6 +158,22 @@ public final class TrapSwings extends SavedData {
 		setDirty();
 	}
 
+	/** Square {@code i} of a hatch set down away from home, beside whichever of its others are down already. */
+	void join(TrapHatch hatch, long together, int frame, int i) {
+		Standing into = null;
+		for (Standing each : standing) {
+			if (each.together == together && each.frame == frame && each.hatch.equals(hatch)) into = each;
+		}
+		if (into == null) {
+			into = new Standing(hatch, together, frame, List.of());
+			standing.add(into);
+		}
+		into.here.set(i);
+		squares.put(hatch.at(i, frame).asLong(), into);
+		setSlide(hatch.at(i, 0), hatch.slide().orElse(null));
+		setDirty();
+	}
+
 	/** Square {@code i} of this hatch is there no longer; its slide goes with it. */
 	void lose(Standing hatch, int i) {
 		if (!hatch.here.get(i)) return;

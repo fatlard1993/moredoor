@@ -16,6 +16,7 @@
 			"justfatlard.moredoor.gametest.DoorsWaitForNoLand",
 			"justfatlard.moredoor.gametest.DoorsCarried",
 			"justfatlard.moredoor.gametest.HatchesMoveAsOne",
+			"justfatlard.moredoor.gametest.HatchesCarried",
 			"justfatlard.moredoor.gametest.HatchesSlide",
 			"justfatlard.moredoor.gametest.HatchesHeedSignals",
 			"justfatlard.moredoor.gametest.HatchesSpareFolk",

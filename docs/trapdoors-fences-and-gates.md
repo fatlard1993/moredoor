@@ -23,6 +23,8 @@ Trapdoors that fill no rectangle, more than 64 of them, or flat ones stacked lik
 
 A hatch never moves over land that is not loaded, into or out of protected or glued blocks, or into lava. Water stays where it is. Anyone a shutting hatch comes up under is stood on top of it; anyone standing on one that opens falls through, as with a single trapdoor.
 
+A hatch aboard a ship comes ashore as it sailed, its slide and its way home with it. While she is under way each trapdoor opens by itself.
+
 ## Doors connect to fences
 
 Fences connect to doors, so a fence line runs right up to a door with no post standing alone beside it. Where a fence meets a door the door gets a jamb, a post and two short rails in the door's wood, as tall as the fence: a fence one high jambs the lower half, a fence stacked two high jambs both.

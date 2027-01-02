@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -74,6 +75,11 @@ public record TrapHatch(Optional<Direction> slide, boolean flaps, Direction faci
 	/** The same squares, each turning where it lies. */
 	TrapHatch inPlace() {
 		return new TrapHatch(slide, true, facing, half, upright, origin, width, depth);
+	}
+
+	/** The same hatch turned, with its square (0, 0) here. */
+	TrapHatch from(BlockPos origin, Rotation turned) {
+		return new TrapHatch(slide.map(turned::rotate), flaps, turned.rotate(facing), half, upright, origin, width, depth);
 	}
 
 	/** Whether this is a leaf, which swings out as one piece. */

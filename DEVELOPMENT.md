@@ -40,4 +40,4 @@ The full-glass and full-barred trapdoors are still registered so ones already pl
 
 ## Hatches
 
-`TrapBank` finds what opens together: it reads the same rule Pandorical draws by, so what looks like one hatch is one. `TrapHatch` is where each square stands shut and open, `TrapMove` moves it, and `TrapSwings` keeps what blocks cannot say: which way a trapdoor slides, and where the squares of an open hatch live. An open hatch whose squares change hands (a break, a blast, a piston) keeps the ones it still has.
+`TrapBank` finds what opens together: it reads the same rule Pandorical draws by, so what looks like one hatch is one. `TrapHatch` is where each square stands shut and open, `TrapMove` moves it, and `TrapSwings` keeps what blocks cannot say: which way a trapdoor slides, and where the squares of an open hatch live. An open hatch whose squares change hands (a break, a blast, a piston) keeps the ones it still has. `HatchCarry` takes what is kept off a trapdoor and puts it back where it lands, for ships; a trapdoor used where no land is loaded is aboard one under way, and is left to the game.

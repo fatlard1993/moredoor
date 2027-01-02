@@ -127,6 +127,7 @@ public final class TrapBank {
 	/** A hatch turned by something with no hands, a gust or another mod, one trapdoor at a time. */
 	public static boolean toggled(ServerLevel level, BlockPos pos, BlockState state, @Nullable Player player) {
 		if (TrapMove.isCarrying()) return true;
+		if (isAtSea(level, pos)) return false;
 		if (player != null) return use(level, pos, state, player);
 		Gust gust = gusts.get(level);
 		if (gust != null && gust.at() == level.getGameTime() && gust.squares().contains(pos)) return true;
@@ -148,6 +149,11 @@ public final class TrapBank {
 		if (gust != null && gust.at() == level.getGameTime()) touched.addAll(gust.squares());
 		gusts.put(level, new Gust(level.getGameTime(), touched));
 		return true;
+	}
+
+	/** A trapdoor used where no land is stands on a ship under way, whose blocks answer at a place kept for them: the game turns that one. */
+	private static boolean isAtSea(ServerLevel level, BlockPos pos) {
+		return !Loaded.here(level, pos);
 	}
 
 	/** Shut a hatch and everything that opened with it; whatever something keeps open stays open. */
@@ -213,6 +219,7 @@ public final class TrapBank {
 	 */
 	public static boolean powerChanged(ServerLevel level, BlockPos pos, BlockState state) {
 		if (TrapMove.isCarrying()) return true;
+		if (isAtSea(level, pos)) return false;
 		TrapSwings.Standing standing = TrapSwings.get(level).at(pos);
 		if (standing != null) {
 			if (state.getValue(TrapDoorBlock.POWERED)) return true;
