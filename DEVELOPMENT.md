@@ -37,3 +37,7 @@ None of it is drawn by hand. Vanilla drew both shapes already, so each is taken 
 ### Legacy blocks
 
 The full-glass and full-barred trapdoors are still registered so ones already placed keep working, but have no crafting recipe: the stonecutter turns one into the glass or barred trapdoor it duplicated, and breaking one drops that trapdoor.
+
+## Hatches
+
+`TrapBank` finds what opens together: it reads the same rule Pandorical draws by, so what looks like one hatch is one. `TrapHatch` is where each square stands shut and open, `TrapMove` moves it, and `TrapSwings` keeps what blocks cannot say: which way a trapdoor slides, and where the squares of an open hatch live. An open hatch whose squares change hands (a break, a blast, a piston) keeps the ones it still has.

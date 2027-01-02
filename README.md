@@ -13,7 +13,8 @@ Doors with depth, doors that lock, doors that swing together, and the same six v
 - **Look at a door and use `/doors lock` to lock it.** It opens for its owner and nobody else.
 - **Doors of one kind, hung on the same side and filling a rectangle, are one door** whatever its size, and **doors side by side open together**.
 - **Sneak and right-click a door with an empty hand** to open its menu: how it hangs, how it slides, joining and cutting loose, and the lock.
-- **Trapdoors join into one hatch, fences connect to doors, and fence gates side by side are one gate.**
+- **Trapdoors laid together are one hatch** that swings open as one leaf, or slides.
+- **Fences connect to doors, and fence gates side by side are one gate.**
 
 ## Learn more
 
