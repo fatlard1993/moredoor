@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The eight pictures on the door menu: a leaf hung from one of the four corners of its block, seen
+"""The pictures on the door, gate and trapdoor menus. On the door's, a leaf hung from one of the four corners of its block, seen
 from above with the player at the bottom, and a leaf sliding left, right, up or down. Drawn at 22x22, the face of a 24px button inside its edge, in white
 with a dark shadow so they read on the button's grey; the lit copies are the pressed one's yellow."""
 from PIL import Image, ImageDraw
@@ -130,6 +130,18 @@ def hatch_half(draw, colour, top):
             draw.point((x, y + t), colour)
 
 
+def hatch_slide(draw, colour, direction):
+    """The hatch from above, the player at the bottom, and a straight arrow the way it goes: the
+    door's slide, its leaf filled the way the hatch is on the edge pictures, so near and far are
+    not taken for down and up."""
+    slide(draw, colour, direction)
+    left, top, right, bottom = [(12, 4, 18, 17), (3, 4, 9, 17), (4, 12, 17, 18), (4, 3, 17, 9)][direction]
+    for x in range(left + 2, right - 1):
+        for y in range(top + 2, bottom - 1):
+            if (x + y) % 2 == 0:
+                draw.point((x, y), colour[:3] + (150,))
+
+
 def icon(name, paint):
     for suffix, colour in (("", WHITE), ("_lit", LIT)):
         image = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
@@ -151,6 +163,8 @@ for hinge in ("left", "double", "right"):
     icon("gate_" + hinge, lambda d, c, hinge=hinge: gate(d, c, hinge))
 for edge in ("near", "far", "left", "right"):
     icon("hatch_" + edge, lambda d, c, edge=edge: hatch_edge(d, c, edge))
+for i, way in enumerate(("left", "right", "far", "near")):
+    icon("hatch_slide_" + way, lambda d, c, i=i: hatch_slide(d, c, i))
 for top in (True, False):
     icon("hatch_" + ("top" if top else "bottom"), lambda d, c, top=top: hatch_half(d, c, top))
-print("wrote 36 menu icons")
+print("wrote 44 menu icons")

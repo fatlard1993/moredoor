@@ -13,7 +13,10 @@
     "PropertiesAccessor",
     "ShutGateCacheMixin",
     "SolidDoorLightMixin",
-    "TrapDoorTypeAccessor"
+    "TrapDoorHatchMixin",
+    "TrapDoorTypeAccessor",
+    "TrapPlacedMixin",
+    "TrapRemovedMixin"
   ],
   "injectors": {
     "defaultRequire": 1

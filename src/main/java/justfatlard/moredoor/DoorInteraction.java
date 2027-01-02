@@ -32,6 +32,7 @@ public final class DoorInteraction {
 		GateBank.register();
 		GateMove.register();
 		TrapBank.register();
+		TrapMove.register();
 		SwingMenu.register();
 		GateMenu.register();
 		TrapMenu.register();

@@ -4,6 +4,12 @@
   ],
   "group": "Building",
   "versions": {
+    "1.1.0": [
+      "Trapdoors laid together are one hatch and open as one leaf: a hatch more than one deep stands up from its hinge, or hangs down from it, and a click anywhere on it shuts it. With no room to swing it opens the way it did before.",
+      "A trapdoor set against others takes their edge and their half, whichever wall you set it against. Sneak to hang it the other way, for the second half of a pair of cellar doors.",
+      "A hatch can slide near, far, left or right, and a shutter along its wall: sneak and right-click it with an empty hand.",
+      "Redstone at any square of a hatch moves all of it, and a wind charge turns it once."
+    ],
     "1.0.31": [
       "An open door or gate at the edge of loaded land no longer holds up the server."
     ],
