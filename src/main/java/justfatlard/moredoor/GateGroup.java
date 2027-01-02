@@ -168,11 +168,7 @@ public final class GateGroup {
 			for (int b = 0; b < height; b++) {
 				BlockPos hinge = hinge(c, b);
 				swept.add(hinge.relative(facing, reach));
-				for (int a = 1; a <= reach; a++) {
-					for (int f = 1; f <= reach; f++) {
-						if (a * a + f * f <= reach * reach) swept.add(hinge.relative(back, a).relative(facing, f));
-					}
-				}
+				swept.addAll(Sweep.quarter(hinge, back, facing, reach));
 			}
 		}
 		return swept;

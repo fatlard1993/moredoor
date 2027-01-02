@@ -7,8 +7,6 @@ import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,10 +30,8 @@ import org.jspecify.annotations.Nullable;
 public final class GateMove {
 	private GateMove() {}
 
-	/** Told to clients, no shape updates: squares in mid-move must not be judged half a gate. */
-	private static final int MOVE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-	/** How long a gate that hit something stays against it before it comes back. */
-	private static final int HIT_TICKS = 6;
+	private static final int MOVE = Sweep.MOVE;
+	private static final int HIT_TICKS = Sweep.HIT_TICKS;
 
 	/** Gates that knocked against something, waiting to come back. */
 	private static final List<Bounce> bouncing = new ArrayList<>();
@@ -76,7 +72,7 @@ public final class GateMove {
 			if (own.contains(dest)) continue;
 			if (level.isOutsideBuildHeight(dest) || !level.getBlockState(dest).canBeReplaced()) {
 				// Shutting into a square somebody has built in waits, quietly, for another try.
-				if (open) struck(level, dest);
+				if (open) Sweep.struck(level, dest);
 				return false;
 			}
 		}
@@ -124,23 +120,13 @@ public final class GateMove {
 			for (BlockPos over : group.sweeps()) {
 				if (standing.contains(over)) continue;
 				if (level.isOutsideBuildHeight(over) || !level.getBlockState(over).canBeReplaced()) {
-					struck(level, over);
+					Sweep.struck(level, over);
 					bouncing.add(new Bounce(level, group, level.getGameTime() + HIT_TICKS));
 					break;
 				}
 			}
 		}
 		return true;
-	}
-
-	/** The knock and the chips off the block, and nothing in words, as a door does. */
-	private static void struck(ServerLevel level, BlockPos at) {
-		BlockState wall = level.getBlockState(at);
-		wall.getSounds(level).hitSound().ifPresent(sound -> level.playSound(null, at, sound.value(), SoundSource.BLOCKS, 1.0F, 0.8F));
-		if (!wall.isAir()) {
-			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wall),
-				at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0);
-		}
 	}
 
 	/**

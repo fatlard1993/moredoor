@@ -8,8 +8,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.chat.Component;
@@ -39,15 +37,13 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public final class DoorSwing {
 	private DoorSwing() {}
 
-	/** Told to clients, no shape updates: squares in mid-move must not be judged half a door. */
-	private static final int MOVE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+	private static final int MOVE = Sweep.MOVE;
 
 	/** Ticks between one column and the next of a swinging door. */
 	private static final int SWING_TICKS = 3;
 	/** Ticks between one block and the next of a sliding door. */
 	private static final int SLIDE_TICKS = 2;
-	/** How long a door that hit something stays against it before it comes back. */
-	private static final int HIT_TICKS = 6;
+	private static final int HIT_TICKS = Sweep.HIT_TICKS;
 
 	private static final List<Motion> moving = new ArrayList<>();
 
@@ -266,13 +262,8 @@ public final class DoorSwing {
 				BlockPos hinge = left ? group.origin : group.origin.relative(along, group.width - 1);
 				Direction back = left ? along : along.getOpposite();
 				int reach = group.width - 1;
-				for (int a = 1; a <= reach; a++) {
-					for (int f = 1; f <= reach; f++) {
-						if (a * a + f * f > reach * reach) continue;
-						for (int b = 0; b < tall; b++) {
-							arc.add(hinge.relative(back, a).relative(group.facing, f).above(b));
-						}
-					}
+				for (BlockPos over : Sweep.quarter(hinge, back, group.facing, reach)) {
+					for (int b = 0; b < tall; b++) arc.add(over.above(b));
 				}
 			}
 
@@ -310,7 +301,7 @@ public final class DoorSwing {
 				if (level.isOutsideBuildHeight(dest) || !level.getBlockState(dest).canBeReplaced()) {
 					// On the way out that is a hit, and says so. On the way back it is somebody
 					// building in the doorway; the door waits, quietly, and tries again.
-					if (!returning) struck(dest);
+					if (!returning) Sweep.struck(level, dest);
 					return false;
 				}
 			}
@@ -353,7 +344,7 @@ public final class DoorSwing {
 			if (toOpen && !returning && at == frames.size() - 1) {
 				BlockPos caught = sweptOn();
 				if (caught != null) {
-					struck(caught);
+					Sweep.struck(level, caught);
 					returning = true;
 					wait = HIT_TICKS;
 				}
@@ -367,19 +358,6 @@ public final class DoorSwing {
 			swings.clearOpen(group.record());
 			boolean closedAtRest = at == (toOpen ? 0 : frames.size() - 1);
 			if (!closedAtRest) swings.markOpen(group.record(), List.of(current()));
-		}
-
-		private void struck(BlockPos dest) {
-			// The knock and the chips off the block, and nothing in words. A door stopped against
-			// something is as often somebody's mechanism - a slide held shut to close itself again -
-			// as it is a door in trouble, and a mechanism that narrates itself every cycle is worse
-			// than one that says nothing.
-			BlockState wall = level.getBlockState(dest);
-			wall.getSounds(level).hitSound().ifPresent(sound -> level.playSound(null, dest, sound.value(), SoundSource.BLOCKS, 1.0F, 0.8F));
-			if (!wall.isAir()) {
-				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wall),
-					dest.getX() + 0.5, dest.getY() + 0.5, dest.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0);
-			}
 		}
 
 		/** Whatever the leaf passed over on its way round and cannot stay clear of, or null. */
